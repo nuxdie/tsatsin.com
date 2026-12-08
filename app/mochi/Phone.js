@@ -60,7 +60,7 @@ export default function Phone() {
               key={run}
               ref={frame}
               src="/mochi-app/"
-              title="The Mochi phone app, running on a recording of 8 December 2026"
+              title="The Mochi phone app, running on a recording from early December 2026"
               className="block h-[35.5rem] w-full border-0"
             />
             <div className="flex justify-center pb-2 pt-1.5" aria-hidden="true">
@@ -95,7 +95,7 @@ export default function Phone() {
           </button>
         </div>
         <p className="mt-3 leading-6 text-slate">
-          The real app, not a mock-up: the same code that is on my phone, fed a recording of 7–8 December instead of my
+          The real app, not a mock-up: the same code that is on my phone, fed a recording from early December instead of my
           server. Other people&apos;s names and addresses are changed, and waits that took hours take seconds.
         </p>
       </div>

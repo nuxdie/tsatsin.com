@@ -1,5 +1,5 @@
 /* The phone app's own page (app.js, app.css: unchanged), with a stand-in for the Android app around it and a
-   recording in place of the brain. The conversations are real ones from 7–8 December 2026; other people's names
+   recording in place of the brain. The conversations are real ones from early December 2026; other people's names
    and addresses are changed, and waits that took hours take seconds. Nothing here talks to anything. */
 (function () {
   // The recording's clock: Tuesday 8 December 2026, 16:20, running on from when the page opens.
@@ -35,9 +35,9 @@
   }
 
   var INBOX = "Four mails were in your inbox. Two are filed now and two are there on purpose.\n\n"
-    + "- **Filed just now:** the dentist's \"book before the year ends\" promo (your 17 Dec check-up is already on the calendar) and LinkedIn's weekly recap. Both came after the 13:00 sweep, and the next sweep runs at 16:00.\n"
+    + "- **Filed just now:** the dentist's \"book before the year ends\" promo (your check-up is already on the calendar) and LinkedIn's weekly recap. Both came after the 13:00 sweep, and the next sweep runs at 16:00.\n"
     + "- **Left for you: a coding test reminder.** That test forbids AI, so it stays in your inbox as your way in if you ever want to take it.\n"
-    + "- **Left for you: a take-home assignment** (sent at 04:49). I held it until your three calls were over. The first answer is due Wed–Thu.";
+    + "- **Left for you: a take-home assignment** (sent at 04:49). I held it until your afternoon was clear. The first answer is due Wed–Thu.";
   var TUYA = "Tuya is working again, and the cause of the repeats is fixed: Home Assistant was 18 months old (2025.5.3), and its Tuya library had a bug.\n\n"
     + "- **Why it kept breaking:** every two hours the library renews its live connection to Tuya's cloud. When the cloud answered \"rate limited\" (`API_QPS_LIMIT_OR_DEGRADE`), the library's update thread died for good. States then froze and commands later failed with \"sign invalid\" until someone reloaded the integration. That is what made the sunrise automations fail on 30 Nov.\n"
     + "- **Fix:** I upgraded Home Assistant to 2026.11.3, whose Tuya library retries instead of dying. All entities and automations came through, and both vacuums show docked.";
@@ -56,16 +56,33 @@
         {question: 102, options: "Book Wed 15:20|Book Thu 15:00|Not now", model: "gemini-4-neon-high"})]},
     13: {title: "Rework the Mochi page from the ground up", working: {since: "2026-12-08 16:02:52", model: "claude-fable-5-2"}, back: null, via: "pig", messages: [
       msg("pig", "2026-12-08 16:02:52", "all right. now i want you to look at this page and rework it completely. make the value prop immediate. show real app screenshots, real loops on the diagrams. real phone mocks and screenshots. make it look real. SHOW DONT TELL. more interactive more hands on.", {state: "taken"})]},
-    14: {title: "Today's calls, read from the transcripts: attached.", working: null, back: null, messages: [
-      msg("Mochi", "2026-12-08 15:51:58", "Today's calls, read from the transcripts: attached.\n\nOne page per call: what they asked, what you answered, what they said comes next, and what I'd tighten before the next round. No need to answer.",
-        {attachment: 485, file: "reads-2026-12-08.md", "new": true, model: "claude-opus-5-5"})]},
-    15: {title: "Filed your 15:08 phone screen", working: null, back: null, messages: [
-      msg("Mochi", "2026-12-08 15:32:22", "Filed your 15:08 phone screen to the NAS (`Videos/Zoom/job_search/`) and saved call notes for prep.", {model: "gemini-4-neon-high"})]},
-    16: {title: "Filed your 14:01 call", working: null, back: null, messages: [
-      msg("Mochi", "2026-12-08 14:50:17", "Filed your 14:01 call to the NAS (`Videos/Zoom/job_search/`) and saved call notes for prep.", {model: "gemini-4-neon-high"})]},
-    17: {title: "**Three calls today. The one-page prep is attached; nothing more to prepare.**", working: null, back: null, messages: [
-      msg("Mochi", "2026-12-08 09:34:48", "**Three calls today. The one-page prep is attached; nothing more to prepare.**\n\n- 12:00–12:30 Recruiter intro, on Teams: the link is in the event\n- 14:00–14:30 Engineering manager role, first call, on Meet\n- 15:00–15:30 Phone screen: she rings your mobile, so sound on\n- 20:30–21:30 Zoom with your business partner: nothing to prepare; her link isn't in yet, I'll put it in the event when it comes\n\nThe founder you talk to on Thursday asked to connect on LinkedIn. Accepted.",
-        {attachment: 475, file: "interviews-2026-12-08.html", model: "claude-fable-5-2"})]},
+    14: {title: "Xbox gamepad in ICO", working: null, back: null, via: "pig", messages: [
+      msg("pig", "2026-12-07 18:19:30", "why is my xbox gamepad isnt working in ico running now?"),
+      msg("Mochi", "2026-12-07 18:26:50", "RPCS3 was still set to keyboard-only for player 1, from when I installed ICO on 1 Dec, so it never looked at the gamepad.\n\n"
+        + "I switched player 1 to your Xbox pad with the standard layout (A = Cross, B = Circle, X = Square, Y = Triangle) and restarted ICO. The restart lost nothing: the game was at the title screen with no save yet.\n\n"
+        + "The game's log shows the pad found and bound to player 1. I haven't seen a button press register, so the first press is the real test.\n\n"
+        + "- **Keyboard no longer plays the game.** RPCS3 takes one input device per player; the old keyboard mapping is saved next to the config if you want it back.\n"
+        + "- **Shadow of the Colossus gets the pad too**, since both games share this config.\n"
+        + "- **A slowdown in the last few minutes was mine.** A hidden test copy of RPCS3 kept running beside your game at full CPU for about two minutes; it is stopped now.",
+        {state: "result", "new": true, model: "claude-fable-5-2"})]},
+    15: {title: "Free space on the Games disk", working: null, back: null, via: "pig", messages: [
+      msg("pig", "2026-12-07 14:57:03", "you can remove baldurs gate 3 now. (save my savegames on nas as usual). also remove fear (w/ all expansions) and counterstrike 2"),
+      msg("Mochi", "2026-12-07 15:00:47", "All three are off the desk, and the Games disk went from 4 to 227 GB free.\n\n"
+        + "- **Saves on the NAS**, each file checked against the original before anything was deleted:\n"
+        + "  - `Savefiles/Baldur's Gate 3/backup-2026-12-07`: 20 saves plus profile and settings.\n"
+        + "  - `Savefiles/F.E.A.R/backup-2026-12-07`: 5 saves, plus the settings of both expansions.\n"
+        + "  - `Savefiles/Counter-Strike 2/backup-2026-12-07`: settings only.\n"
+        + "- **Removed:** Baldur's Gate 3 with its prefix, F.E.A.R. with Extraction Point and Perseus Mandate, and Counter-Strike 2. Their Lutris entries are gone too; the installers stay on the NAS.",
+        {state: "result", model: "claude-fable-5-2"})]},
+    16: {title: "Kitchen wall clock is back", working: null, back: null, messages: [
+      msg("Mochi", "2026-12-06 01:41:09", "Kitchen clock is back since the replug at 01:33, with the same fixes as the corridor one: real clothing advice, weather that survives a failed fetch, and a watchdog that reconnects the Wi-Fi by itself.",
+        {model: "claude-opus-5-5"})]},
+    17: {title: "**Today, stops in a row.** Dry from noon, 8°.", working: null, back: null, messages: [
+      msg("Mochi", "2026-12-03 09:34:20", "**Today, stops in a row.** Dry from noon, 8°.\n\n"
+        + "- 12:00 E-bike pick-up at the bike shop. Bring your ID. Tram 1 is diverted today (goes round via Kinkerstraat): get off at Surinameplein, 12 min, then 5 min on foot back to the shop. Trams ran up to 10 min late this morning, so out of the door by 11:15.\n"
+        + "- 13:00 Decathlon (pads + boots): bring ID, your order code and a bag.\n\n"
+        + "Worth a minute: the NSA told US security systems to move to post-quantum crypto \"immediately\", citing what AI labs disclosed to it privately. Filippo Valsorda's reading: https://words.filippo.io/nsa-advisory/",
+        {model: "claude-fable-5-2"})]},
     18: {title: "Welcome home 🐷", working: null, back: null, messages: [
       msg("Mochi", "2026-12-07 21:01:12", "Welcome home 🐷", {model: "claude-opus-5-5"})]},
     19: {title: "Tuya Home Assistant integration fix", working: null, back: null, via: "pig", messages: [

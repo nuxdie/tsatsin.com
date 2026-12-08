@@ -52,8 +52,8 @@ export default function Day() {
       </div>
 
       <div className="mt-6 rounded-[28px] border-2 border-ink bg-white p-4 md:p-7">
-        <div className="grid gap-x-5 md:grid-cols-[13rem_1fr]">
-          <div className="hidden md:block" style={{ paddingTop: 0 }}>
+        <div className="grid grid-cols-[7.25rem_1fr] gap-x-3 md:grid-cols-[13rem_1fr] md:gap-x-5">
+          <div style={{ paddingTop: 0 }}>
             {rows.map((r, i) => (
               <button
                 key={r.name}
@@ -62,19 +62,20 @@ export default function Day() {
                 onMouseLeave={() => setOnly(null)}
                 onFocus={() => setOnly(i)}
                 onBlur={() => setOnly(null)}
+                onClick={() => setOnly((cur) => (cur === i ? null : i))}
                 className="block w-full text-left"
                 style={{ height: `${(ROW / H) * 100}%` }}
               >
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className={`text-sm font-bold ${only === null || only === i ? "" : "opacity-30"}`}>{r.name}</span>
-                  <span className="font-mono text-xs text-slate">{r.dots.length}</span>
+                <span className="flex items-baseline justify-between gap-1.5 md:gap-2">
+                  <span className={`truncate text-[11px] font-bold md:text-sm ${only === null || only === i ? "" : "opacity-30"}`}>{r.name}</span>
+                  <span className="shrink-0 font-mono text-[10px] text-slate md:text-xs">{r.dots.length}</span>
                 </span>
               </button>
             ))}
-            <p className="pt-3 text-sm font-bold text-pigdeep" style={{ marginTop: `${(30 / H) * 100}%` }}>What reached me <span className="font-mono text-xs font-normal text-slate">73</span></p>
+            <p className="pt-3 text-[11px] font-bold text-pigdeep md:text-sm" style={{ marginTop: `${(30 / H) * 100}%` }}>What reached me <span className="font-mono text-[10px] font-normal text-slate md:text-xs">73</span></p>
           </div>
-          <div className="overflow-x-auto">
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[40rem]" role="img" aria-label="Every event of Monday 7 December 2026 on a 24-hour line, by where it came from, and under it every message that reached me">
+          <div className="min-w-0 overflow-x-auto">
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[34rem] md:min-w-[40rem]" role="img" aria-label="Every event of Monday 7 December 2026 on a 24-hour line, by where it came from, and under it every message that reached me">
               {[0, 3, 6, 9, 12, 15, 18, 21].map((h) => (
                 <g key={h}>
                   <line x1={x(h * 60)} x2={x(h * 60)} y1={0} y2={H - 16} stroke="#14202B" strokeOpacity={h % 6 ? 0.07 : 0.16} />
