@@ -221,7 +221,7 @@ export default function Home() {
             <h3 className="font-display text-3xl font-extrabold tracking-[-0.02em]">Mochi</h3>
             <p className="mt-3 max-w-2xl text-lg leading-8">
               A small 3D pixel pig on my desktop with an AI agent for a brain, and it runs the boring half of my life.
-              It reads my mail, calendar, chats and phone, does the work (about 40 emails a day), and asks me only
+              It reads my mail, calendar, chats and phone, handles the inbox (about 5 emails sent and 34 archived a day), and asks me only
               before it messages a person in my name or spends my money. One Python file, one Postgres database, a
               plain-English brief. Also it hops when you pet it.
             </p>

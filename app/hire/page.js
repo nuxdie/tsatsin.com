@@ -58,7 +58,7 @@ const proof = [
   {
     name: "Mochi",
     href: "/mochi/",
-    note: "A personal AI agent that runs the admin of my life: about 40 emails a day, bookings, filing, follow-ups. It asks before it messages a person or spends money. The guardrails are the product.",
+    note: "A personal AI agent that runs the admin of my life: about 5 emails sent and 34 archived a day, bookings, filing, follow-ups. It asks before it messages a person or spends money. The guardrails are the product.",
   },
   {
     name: "tg-archive",

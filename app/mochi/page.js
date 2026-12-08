@@ -3,7 +3,7 @@ import Pig from "./Pig";
 // Everything counted on this page is from Mochi's own database, 24 Nov – 7 Dec 2026 (14 days).
 const stats = [
   { n: "118", unit: "a day", what: "things it noticed: mail, chats, calendar changes, my phone, its own timers" },
-  { n: "39", unit: "a day", what: "emails it wrote and sent for me, without asking" },
+  { n: "5", unit: "a day", what: "emails it wrote and sent for me without asking, plus 34 a day read and archived" },
   { n: "21", unit: "a day", what: "messages it sent me. The rest it handled or decided to leave alone" },
   { n: "1", unit: "file", what: "of Python is the whole brain. About 3,900 lines, plus a 250-line brief in plain English" },
 ];
@@ -148,7 +148,7 @@ const day = [
 
 const guards = {
   alone: [
-    "Email to services, shops, recruiters, forms: about 40 a day",
+    "Email to services, shops, recruiters, forms: about 5 sent a day",
     "My calendar, my to-do list, my files, my inbox (archive, never delete)",
     "Signing in with my password manager, reading portals and payslips",
     "Bookings that don't cost money, scheduling, follow-ups",
@@ -170,7 +170,7 @@ const guards = {
 const tradeoffs = [
   {
     title: "No approval gates. A second look after, instead.",
-    body: "Early on I had a reviewer approve its plans. After one night of nothing getting done I took it out: \"I don't want gates and stalls. I want things moving.\" Now it acts, and every finished job gets a fresh model checking the claim against the real world: the sent folder, the calendar, the file on disk. Over two weeks that second look sent back 65 of 536 jobs (12%), usually for a detail, sometimes for a bounce like the one at 13:09.",
+    body: "Early on I had a reviewer approve its plans. After one night of nothing getting done I took it out: \"I don't want gates and stalls. I want things moving.\" Now it acts, and every finished job gets a fresh model checking the claim against the real world: the sent folder, the calendar, the file on disk. Over two weeks that second look sent back 51 of 536 jobs (9.5%), usually for a detail, sometimes for a bounce like the one at 13:09.",
   },
   {
     title: "A second opinion before what's hard to take back.",
@@ -221,7 +221,7 @@ const faq = [
   },
   {
     q: "What if it gets something wrong?",
-    a: "It does, about one finished job in eight, and the second look usually catches it within minutes. It then fixes it and tells me only if I already read the wrong version. When I correct it, the correction goes into its brief and stays. Anything hard to undo gets a second opinion first.",
+    a: "It does, about one finished job in ten, and the second look usually catches it within minutes. It then fixes it and tells me only if I already read the wrong version. When I correct it, the correction goes into its brief and stays. Anything hard to undo gets a second opinion first.",
   },
   {
     q: "Can someone trick it with a clever email or web page?",
@@ -566,7 +566,7 @@ export default function MochiPage() {
 
         {/* A sense, a run */}
         <div className="mt-16 grid gap-8 lg:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-2xl font-bold">A sense is seven lines</h3>
             <p className="mt-2 leading-7 text-slate">
               Each sense runs every N seconds (the number is in its file name) and prints <code>id&lt;TAB&gt;text</code>.
@@ -589,13 +589,13 @@ for key, exts in (d.get("calls") or {}).items():
               and its siblings on GitHub.
             </p>
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-2xl font-bold">A run talks back in a few verbs</h3>
             <p className="mt-2 leading-7 text-slate">
               Everything else is the agent using a shell. These are the verbs the brain adds:
             </p>
             <pre className="mt-4 overflow-x-auto rounded-[18px] border-2 border-ink bg-ink p-5 text-[13px] leading-6 text-chalk">
-{`mochi tell "Booked the repair: Wed 13:00, Overtoom."
+{`mochi tell "Booked the repair: Wed 13:00, the bike shop."
 mochi tell --options "Yes|Not now" "Book the earlier slot?"
 mochi at "Wed 10:00" "Repair: has the GPS pin moved?"
 mochi recall "what size helmet did I order"
@@ -858,9 +858,9 @@ mochi-tg send CHAT "..."   # waits for my tap`}
             </figure>
             <figure className="rounded-[24px] border-2 border-ink bg-chalk p-6">
               <h3 className="font-display text-xl font-bold">How often it was wrong</h3>
-              <p className="mt-4 font-display text-6xl font-extrabold tracking-[-0.03em]">12%</p>
+              <p className="mt-4 font-display text-6xl font-extrabold tracking-[-0.03em]">9.5%</p>
               <p className="mt-2 leading-7 text-slate">
-                of finished jobs were sent back by the second look (65 of 536). Most for a detail; the rest fixed
+                of finished jobs were sent back by the second look (51 of 536). Most for a detail; the rest fixed
                 within minutes. That&apos;s the price of no approval gates, and it&apos;s cheaper than the gates were.
               </p>
             </figure>
