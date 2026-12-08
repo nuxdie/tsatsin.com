@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!-- Nothing comes from outside: the page, its script and its pictures are all handed over by the app itself. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Mochi: the phone app, on a recording</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<section id="list" class="screen">
+  <header class="bar" id="bar-list">
+    <button class="who" data-act="phone" aria-label="Mochi on this phone"><img class="pig" src="pig.png" alt=""><h1>Mochi</h1></button>
+    <button class="icon" id="b-find" aria-label="Search"></button>
+  </header>
+  <header class="bar entry" id="bar-search" hidden>
+    <button class="icon" id="b-search-back" aria-label="Close search"></button>
+    <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search everything said">
+    <button class="icon" id="b-search-clear" aria-label="Clear" hidden></button>
+  </header>
+  <div class="scroll" id="rows"></div>
+  <div class="banner" id="banner-list" hidden></div>
+  <footer class="composer" id="ask"></footer>
+</section>
+
+<section id="chat" class="screen">
+  <header class="bar" id="bar-chat">
+    <button class="icon" id="b-back" aria-label="Back to the list"></button>
+    <span class="count" id="waits" hidden></span>
+    <h2 id="title"></h2>
+    <button class="icon" id="b-more" aria-label="More"></button>
+  </header>
+  <header class="bar entry" id="bar-seek" hidden>
+    <button class="icon" id="b-seek-back" aria-label="Close find"></button>
+    <input id="f" type="search" enterkeyhint="search" autocomplete="off" placeholder="Find in this conversation">
+    <span class="tally" id="f-count"></span>
+    <button class="icon" id="b-seek-up" aria-label="Previous"></button>
+    <button class="icon" id="b-seek-down" aria-label="Next"></button>
+  </header>
+  <div class="stage">
+    <div class="scroll" id="msgs"><main id="t"></main></div>
+    <button id="jump" hidden aria-label="To the latest"></button>
+  </div>
+  <div class="banner" id="banner-chat" hidden></div>
+  <footer class="composer" id="reply"></footer>
+</section>
+
+<div id="shade" hidden></div>
+<div id="sheet" hidden role="dialog"></div>
+<div id="toast" hidden role="status"></div>
+
+<script src="demo.js"></script>
+<script src="markdown-it.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

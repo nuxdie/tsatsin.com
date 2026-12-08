@@ -1,0 +1,304 @@
+/* Mochi on the phone: the list of conversations and the conversation itself. The colours are the phone's own
+   (the app hands them over, light or dark); the ones here are only what a plain browser gets. */
+:root {
+  color-scheme: light;
+  --fg: #1b1b1f; --bg: #fdfbff; --muted: #5d5e66; --line: #dcdce4; --soft: #f0f0f6; --tint: #dfe2f9;
+  --accent: #4b5aa8; --on-accent: #ffffff; --link: #3d4c99; --danger: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --fg: #e4e2e6; --bg: #131316; --muted: #a0a0aa; --line: #3a3a42; --soft: #222227;
+          --tint: #333a5c; --accent: #b9c3ff; --on-accent: #1a2a6c; --link: #b9c3ff; --danger: #f2b8b5; }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; overflow: clip; }  /* clip, not hidden: the screen waiting off to the side must never be scrolled to */
+html { font-size: 16px; }
+body { color: var(--fg); background: var(--bg); font-family: "Google Sans Text", Roboto, system-ui, sans-serif;
+       line-height: 1.45; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; margin: 0; }
+[hidden] { display: none !important; }
+
+/* ---- the two screens: the conversation slides in over the list */
+body { position: fixed; inset: 0; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+#chat { transform: translateX(100%); visibility: hidden; transition: transform .18s ease-out, visibility 0s .18s; }
+body.in-chat #chat { transform: none; visibility: visible; transition: transform .18s ease-out; }
+body.in-chat #list { visibility: hidden; transition: visibility 0s .18s; }
+body.still #chat, body.still #list { transition: none; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---- bars */
+.bar { flex: none; display: flex; align-items: center; gap: 2px; min-height: 56px; padding: 4px 4px 4px 16px; }
+.bar h1 { flex: 1; margin: 0 0 0 12px; font-size: 1.375rem; font-weight: 500; letter-spacing: -.01em; }
+.bar h2 { flex: 1; min-width: 0; margin: 0 4px; font-size: 1rem; font-weight: 500; line-height: 1.25; display: -webkit-box;
+          -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+#bar-chat, .bar.entry { padding-left: 4px; position: relative; }
+.who { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 48px; text-align: left; }  /* the pig and its name: Mochi on this phone */
+.who:active { opacity: .6; }
+.pig { flex: none; width: 36px; height: 36px; object-fit: contain; }
+.icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--fg); }
+.icon:active { background: var(--soft); }
+.icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.icon:disabled { opacity: .35; }
+.bar.entry input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: none; font-size: 1.0625rem; }
+.bar.entry input::-webkit-search-cancel-button { display: none; }
+.tally { color: var(--muted); font-size: .8125rem; white-space: nowrap; padding: 0 4px; }
+.count { position: absolute; left: 33px; top: 5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent);
+         color: var(--on-accent); font-size: .6875rem; font-weight: 600; line-height: 18px; text-align: center; pointer-events: none; }
+.banner { flex: none; display: flex; align-items: center; gap: 8px; margin: 2px 12px 0; padding: 4px 6px 4px 14px; min-height: 44px; border-radius: 14px;
+          background: var(--soft); color: var(--fg); font-size: .875rem; }
+.banner span { flex: 1; padding: 6px 0; }
+.banner.bad { color: var(--danger); }
+.banner button { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); }
+.banner button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.bad { color: var(--danger); }
+
+/* ---- the list */
+#rows { padding-bottom: 14px; }
+#rows, #msgs { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); }
+.group { display: flex; align-items: center; min-height: 36px; padding: 14px 16px 2px 28px; color: var(--muted); font-size: .75rem;
+         font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.group.needs { color: var(--accent); }
+.group span { flex: 1; }
+.group button { color: var(--accent); font-size: .8125rem; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 12px 0 12px 12px; margin: -12px 0; }
+.row { display: flex; padding: 10px 16px 10px 4px; min-height: 56px; position: relative; }
+.row:active, .row.held { background: var(--soft); }
+.mark { flex: none; width: 24px; display: flex; justify-content: center; padding-top: 7px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.spin { width: 12px; height: 12px; margin-top: -2px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent);
+        animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.what { flex: 1; min-width: 0; }
+.top { display: flex; align-items: baseline; gap: 8px; }
+.name { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+        overflow: hidden; overflow-wrap: anywhere; }  /* on a narrow screen what a row is about gets a second line before it is cut */
+.fresh .name { font-weight: 600; }
+.when { flex: none; color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.fresh .when { color: var(--accent); }
+/* where he is asked something, the question is the row: what it was about steps back to one quiet line above it */
+.row.ask .name { -webkit-line-clamp: 1; font-size: .875rem; font-weight: 400; color: var(--muted); }
+.glyph { flex: none; align-self: flex-start; color: var(--muted); display: grid; place-items: center; width: 22px; height: 21px; }
+.glyph svg, .rest svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rest svg { display: inline-block; vertical-align: -2px; margin-right: 5px; }
+.rest { color: var(--muted); font-size: .9063rem; margin-top: 1px; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;
+        -webkit-line-clamp: 1; overflow-wrap: anywhere; }
+.rest.two { -webkit-line-clamp: 2; }
+.rest.asked { color: var(--fg); font-size: 1rem; margin-top: 3px; -webkit-line-clamp: 5; }
+.rest b { color: var(--fg); font-weight: 600; }
+.row.notice .name, .row.notice .rest { color: var(--muted); }
+/* an answer is the one thing here that is filled: nothing else looks like it */
+.pills { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.pill { min-height: 48px; min-width: 88px; padding: 10px 22px; border-radius: 24px; background: var(--tint); color: var(--fg); font-size: .9375rem;
+        font-weight: 500; text-align: center; max-width: 100%; overflow-wrap: anywhere; position: relative; overflow: hidden; }
+.pill:active { opacity: .7; }
+.pill.chosen { background: var(--accent); color: var(--on-accent); }
+.pill.held::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--on-accent); opacity: .7;
+                    transform-origin: left; animation: drain 4s linear both; }  /* how long it can still be taken back */
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.pill.undo { background: none; color: var(--accent); min-width: 72px; padding: 10px 14px; }
+.plain { min-height: 44px; padding: 8px 18px; border-radius: 22px; border: 1px solid var(--line); color: var(--fg); font-size: .875rem; }
+.plain:active { background: var(--soft); }
+.empty { padding: 72px 40px 0; text-align: center; color: var(--muted); font-size: .9375rem; }
+.empty b { display: block; color: var(--fg); font-size: 1.0625rem; font-weight: 500; margin-bottom: 6px; }
+.empty .pill { margin-top: 18px; }
+
+/* ---- writing */
+.composer { flex: none; padding: 6px 10px 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px; }
+.chips:not(:empty) { padding-bottom: 8px; }
+.chip { position: relative; display: flex; align-items: center; gap: 6px; max-width: 240px; height: 56px; padding: 0 44px 0 12px;
+        border-radius: 14px; background: var(--soft); font-size: .8125rem; }
+.chip.shot { padding: 0; width: 56px; overflow: hidden; }
+.chip img { width: 56px; height: 56px; object-fit: cover; display: block; }
+.chip > svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip button { position: absolute; top: 8px; right: 2px; width: 40px; height: 40px; display: grid; place-items: center; color: #fff; }
+.chip.shot button { top: -6px; right: -6px; }
+.chip button::before { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: rgba(0, 0, 0, .6); }
+.chip button svg { position: relative; width: 13px; height: 13px; stroke: currentColor; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.field { display: flex; align-items: flex-end; gap: 2px; min-height: 52px; padding: 2px; border-radius: 26px; background: var(--soft); }
+.field textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: none; padding: 13px 4px 13px 0; line-height: 1.375;
+                  max-height: 9.5rem; font-size: 1rem; -webkit-user-select: text; user-select: text; }
+.field textarea::placeholder { color: var(--muted); }
+.field .icon { color: var(--muted); }
+.model { flex: none; height: 32px; max-width: 132px; overflow: hidden; text-overflow: ellipsis; margin: 0 4px 8px 0; padding: 0 10px; border-radius: 16px; border: 1px solid var(--line); color: var(--muted);
+         font-size: .8125rem; white-space: nowrap; }
+.model.chosen { border-color: var(--accent); color: var(--fg); }
+.send { flex: none; width: 40px; height: 40px; margin: 4px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid;
+        place-items: center; }
+.send svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.send:disabled { background: var(--line); color: var(--bg); }
+
+/* ---- the conversation */
+.stage { flex: 1; min-height: 0; position: relative; display: flex; }
+#msgs { position: relative; -webkit-user-select: text; user-select: text; overflow-wrap: anywhere; line-height: 1.5; }
+#t { padding: 0 16px 14px; }
+article { margin: 16px 0 0; position: relative; }
+article.cont { margin-top: 5px; }
+article.thing.cont, article.thing + article.cont { margin-top: 16px; }  /* a thing stands apart from what is said around it */
+article > header { font-size: .8125rem; color: var(--muted); margin-bottom: 2px; -webkit-user-select: none; user-select: none; }
+article.day { text-align: center; font-size: .8125rem; color: var(--muted); margin-top: 22px; -webkit-user-select: none; user-select: none; }
+article.new { font-size: .8125rem; color: var(--accent); margin-top: 20px; display: flex; align-items: center; gap: 10px; }
+article.new::before, article.new::after { content: ""; flex: 1; border-top: 1px solid var(--accent); opacity: .6; }
+.notice { margin-top: 12px; color: var(--muted); font-size: .9063rem; }
+.notice summary { padding: 6px 0; list-style: none; -webkit-user-select: none; user-select: none; }
+.notice summary::-webkit-details-marker { display: none; }
+.notice .said { border-left: 3px solid var(--line); padding-left: .8em; margin: 4px 0 6px; }
+.notice .plain { margin-top: 6px; }
+.him { margin-left: 15%; }
+.him > header { text-align: right; }
+.him .said { white-space: pre-wrap; background: var(--tint); border-radius: 18px 18px 4px 18px; padding: 8px 14px; width: fit-content;
+             margin-left: auto; }
+.him.cont .said { border-radius: 18px 4px 4px 18px; }
+.him .said a { color: inherit; }
+.him .picture a, .him .files { margin-left: auto; }
+.pending { opacity: .55; }
+.said > :first-child { margin-top: 0; } .said > :last-child { margin-bottom: 0; }
+.said p, .said ul, .said ol, .said pre, .said table, .said blockquote { margin: .6em 0; }
+.said ul, .said ol { padding-left: 1.4em; } .said li + li { margin-top: .2em; } .said li > p { margin: .2em 0; }
+.said h1, .said h2, .said h3, .said h4, .said h5, .said h6 { line-height: 1.3; margin: 1.1em 0 .4em; font-size: 1em; font-weight: 600; }
+.said h1 { font-size: 1.25em; } .said h2 { font-size: 1.12em; }
+.said a { color: var(--link); }
+.said code { font-family: "Roboto Mono", "Droid Sans Mono", monospace; font-size: .875em; background: var(--soft); padding: .1em .35em; border-radius: 4px; }
+.said a.code { text-decoration: none; color: inherit; }
+/* code keeps its lines: a long one is scrolled sideways, not folded back to the margin */
+.said .block { position: relative; margin: .6em 0; background: var(--soft); border-radius: 12px; }
+.said pre { margin: 0; padding: 38px 14px 12px; line-height: 1.45; white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.said pre code { background: none; padding: 0; font-size: .8125rem; }
+.said .block .copy { position: absolute; top: 0; right: 0; padding: 10px 14px; color: var(--muted); font-size: .75rem; font-weight: 500; text-decoration: none;
+                     -webkit-user-select: none; user-select: none; }
+/* What is not Mochi's own words is drawn as what it is. Someone's words are a message: theirs lean left, his lean
+   right and wear his colour; filled once they went out, an outline while they wait for him, grey if they never went. */
+.said blockquote, .words { margin: .6em 0; width: fit-content; max-width: 100%; padding: 8px 14px; border: 1px solid transparent;
+                           border-radius: 18px 18px 18px 4px; background: var(--soft); }
+.said blockquote > :first-child { margin-top: 0; } .said blockquote > :last-child { margin-bottom: 0; }
+.words { white-space: pre-wrap; margin: 0; display: flow-root; }
+.words a { color: inherit; }
+.out .words { border-radius: 18px 18px 4px 18px; background: var(--tint); }
+.draft .words { background: none; border: 1px dashed var(--accent); }
+.off .words { background: none; border: 1px solid var(--line); color: var(--muted); }
+/* on a platform: its colour instead of his own, and its mark before the name */
+.app-telegram { --app: #29A9EB; } .app-whatsapp { --app: #25D366; } .app-marktplaats { --app: #EDA566; } .app-discord { --app: #5865F2; } .app-imo { --app: #0A9DFF; } .app-sms { --app: #1A73E8; }
+.app.out .words { background: color-mix(in srgb, var(--app) 26%, var(--bg)); }
+.app.in .words { background: color-mix(in srgb, var(--app) 11%, var(--soft)); }
+.app.draft .words { background: none; border: 1px dashed var(--app); }
+.app.off .words { background: none; border: 1px solid var(--line); }
+.cap svg { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.22em; margin-right: .45em; fill: none; }
+.card { margin: .8em 0; }
+.cap { font-size: .8125rem; color: var(--muted); margin: 0 0 4px 2px; }
+.cap b { font-weight: 600; color: var(--fg); }
+.stamp { float: right; font-size: .75rem; color: var(--muted); margin: .55em -4px -3px 1.4em; white-space: nowrap; }
+.foot { font-size: .8125rem; color: var(--muted); margin: 5px 0 0 2px; }
+.foot.ended { color: var(--fg); }
+.chose { width: fit-content; max-width: 100%; margin-left: auto; border: 1px solid var(--accent); border-radius: 24px; padding: 7px 16px; }
+.until { align-self: center; color: var(--muted); font-size: .8125rem; }
+.row .card { margin: 4px 0 0; }
+.row .card .words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; white-space: normal; }
+/* a day's stops: the hours stand in a column of their own */
+.said ul.agenda { list-style: none; padding-left: 0; --t: 3.4em; }
+.said ul.agenda.span { --t: 6.3em; }
+ul.agenda > li { padding-left: var(--t); text-indent: calc(-1 * var(--t)); }
+ul.agenda > li > * { text-indent: 0; }
+ul.agenda time { display: inline-block; width: var(--t); text-indent: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
+.said table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
+.said th, .said td { border: 1px solid var(--line); padding: 5px 10px; text-align: left; overflow-wrap: normal; }
+.said th { background: var(--soft); }
+.said hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+.picture a { display: block; width: fit-content; margin-top: 6px; }
+.picture img { display: block; max-width: 100%; max-height: 46vh; min-height: 48px; min-width: 48px; border-radius: 14px; background: var(--soft); }
+.him .picture img { max-height: 200px; }
+.files { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 8px; width: fit-content; max-width: 100%; }
+.files a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px 6px 12px; border-radius: 12px; border: 1px solid var(--line);
+           color: var(--fg); font-size: .9375rem; text-decoration: none; -webkit-user-select: none; user-select: none; min-width: 0; }
+.files a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files a svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* a file is a thing to open: its kind on a tab, its name beside it */
+.files a { padding-left: 8px; }
+.files a i { flex: none; font-style: normal; font-size: .6875rem; font-weight: 600; letter-spacing: .06em; color: var(--muted); background: var(--soft);
+             border-radius: 7px; padding: 5px 8px; }
+.files a:active { background: var(--soft); }
+article .pills { margin-top: 10px; -webkit-user-select: none; user-select: none; }
+.working { color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 48px; -webkit-user-select: none; user-select: none; }
+.working .plain { margin-left: 6px; }
+.working .dots, .working .clock, .working .plain { flex: none; white-space: nowrap; }
+.working .doing { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dots i { display: inline-block; width: 6px; height: 6px; margin-right: 3px; border-radius: 50%; background: var(--muted);
+          animation: blink 1.3s infinite both; }
+.dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+#jump { position: absolute; right: 14px; bottom: 10px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--bg); border: 1px solid var(--line); color: var(--muted); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+#jump svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#jump.fresh { color: var(--accent); border-color: var(--accent); }
+::highlight(found) { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+::highlight(found-now) { background: var(--accent); color: var(--on-accent); }
+
+/* ---- what comes up from the bottom, and the word that confirms */
+#shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .4); }
+#sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 0 12px; border-radius: 24px 24px 0 0; background: var(--bg);
+         box-shadow: 0 -2px 16px rgba(0, 0, 0, .2); max-height: 80%; overflow-y: auto; animation: rise .16s ease-out; }
+@keyframes rise { from { transform: translateY(40%); opacity: 0; } }
+#sheet::before { content: ""; display: block; width: 32px; height: 4px; margin: 4px auto 8px; border-radius: 2px; background: var(--line); }
+#sheet h3 { margin: 4px 24px 6px; font-size: .8125rem; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sheet button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 52px; padding: 8px 24px; text-align: left; font-size: 1rem; }
+#sheet button:active { background: var(--soft); }
+#sheet button svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#sheet button.on { color: var(--accent); font-weight: 500; }
+#sheet button.on svg { stroke: var(--accent); }
+#sheet button svg .solid { fill: var(--muted); }
+#sheet button small { display: block; color: var(--muted); font-size: .8125rem; font-weight: 400; }
+#sheet .or-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 0; }
+#sheet .or-head button { width: auto; min-height: 32px; padding: 4px 10px; font-size: .8125rem; gap: 0; }
+#sheet .or-search { padding: 4px 20px 6px; }
+#sheet .or-search input { width: 100%; box-sizing: border-box; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line);
+                          background: var(--soft); color: var(--fg); font-size: .9375rem; outline: 0; }
+#sheet .or-search input:focus { border-color: var(--accent); }
+#sheet .or-warn { margin: 2px 20px 6px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--danger, #c62828) 14%, transparent);
+                  font-size: .8125rem; color: var(--fg); }
+#sheet .or-stat { padding: 0 24px 4px; font-size: .75rem; color: var(--muted); }
+#sheet .or-list { max-height: 48vh; overflow-y: auto; }
+#toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: 80%; padding: 9px 18px; border-radius: 20px;
+         background: var(--fg); color: var(--bg); font-size: .875rem; text-align: center; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+
+/* something Mochi uses on this phone has gone missing: one line above the list, and the whole of it on a sheet */
+.amiss { display: flex; align-items: center; width: 100%; padding: 13px 16px 13px 0; text-align: left; font-size: .875rem; border-bottom: 1px solid var(--line); }
+.amiss:active { background: var(--soft); }
+.amiss i { flex: none; width: 28px; }
+.amiss i::before { content: ""; display: block; width: 8px; height: 8px; margin: 0 auto; border-radius: 50%; background: var(--danger); }
+.amiss span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amiss b, .phone button b { flex: none; margin-left: 12px; font-weight: 500; color: var(--accent); }
+#sheet .phone { padding: 4px 0 0; }
+#sheet .phone h3 { margin: 4px 24px 8px; font-size: 1rem; font-weight: 600; color: var(--fg); }
+#sheet .phone button { gap: 0; padding: 10px 24px; min-height: 60px; font-size: .9375rem; }
+#sheet .phone button span { flex: 1; min-width: 0; }
+#sheet .phone button small { margin-top: 1px; }
+.phone p { margin: 8px 24px 0; font-size: .9375rem; }
+.phone p.foot { margin: 14px 24px 6px; color: var(--muted); font-size: .8125rem; }
+
+/* what Mochi returns to: one line above the list, and the time ahead on a sheet */
+.ahead { display: block; width: 100%; padding: 13px 16px 13px 28px; text-align: left; color: var(--muted); font-size: .875rem;
+         border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ahead:active { background: var(--soft); }
+.ahead i { font-style: normal; margin: 0 .55em; }
+.ahead b { font-weight: 400; color: var(--fg); }
+.glyph.back { font-size: .875rem; width: 18px; }
+article.back { color: var(--muted); font-size: .8125rem; margin-top: 18px; -webkit-user-select: none; user-select: none; }
+#sheet .horizon { padding: 4px 24px 0; }
+#sheet .horizon h3 { margin: 4px 0 0; font-size: 1rem; font-weight: 600; color: var(--fg); }
+.horizon .whose { margin: 2px 0 8px; color: var(--muted); font-size: .8125rem; }
+.horizon dl { margin: 0; }
+.horizon dt { color: var(--muted); font-size: .6875rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; margin-top: 13px; }
+.horizon dd { margin: 0; font-size: .9375rem; line-height: 1.8; }
+.horizon .it { white-space: nowrap; }
+.horizon .it.long { white-space: normal; }
+.horizon a { border-radius: 6px; padding: 3px 5px; margin: 0 -5px; }
+.horizon a.on { background: var(--tint, var(--soft)); }
+.horizon .w { color: var(--muted); font-size: .78rem; margin-left: .4em; }
+.horizon .sep { color: var(--muted); margin: 0 .25em 0 .55em; }
+.horizon .about { position: sticky; bottom: -12px; margin: 20px -24px 0; padding: 14px 24px 16px; border-top: 1px solid var(--line); background: var(--bg); }
+.horizon .about .when { color: var(--muted); font-size: .875rem; }
+.horizon .about p { margin: 4px 0 0; }
+.horizon .about .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#sheet .horizon button.pill { width: auto; min-height: 40px; padding: 0 16px; font-size: .875rem; }
+.chip.about { height: 36px; }
+.chip.about button { top: -2px; }
