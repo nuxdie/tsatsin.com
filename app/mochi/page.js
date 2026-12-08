@@ -13,7 +13,7 @@ const parts = [
   { name: "Senses", file: "watch/", href: "https://github.com/nuxdie/mochi2/tree/main/watch", note: "Tiny scripts, each run every N seconds, each printing one line per thing worth noticing." },
   { name: "Memory", file: "embedder", href: "https://github.com/nuxdie/mochi2/blob/main/embedder", note: "Everything it saw, did or was told, searchable by meaning: 22,000+ passages, embedded on my own machine." },
   { name: "The window", file: "pet_panel.py", href: "https://github.com/nuxdie/mochi2/blob/main/pet_panel.py", note: "The desktop window in the screenshots above." },
-  { name: "The pig and the phone app", file: "xpet-mochi", href: "https://github.com/nuxdie/xpet-mochi", note: "The 3D pig on my desktop, and the Android app whose page runs in the phone at the top." },
+  { name: "The pig and the phone app", file: "xpet-mochi", href: "https://github.com/nuxdie/xpet-mochi", note: "The 3D pig on my desktop and the Android app. The repo is the October snapshot; the app's current page is the one running in the phone at the top." },
   { name: "Wall clocks", file: "clock_v3_cpp", href: "https://github.com/nuxdie/clock_v3_cpp", note: "Two Raspberry Pi clocks: my calendar, the weather, what to wear, and a microphone." },
   { name: "Telegram archive", file: "tg-archive", href: "https://github.com/nuxdie/tg-archive", note: "My Telegram history, self-hosted. It reads it to know my plans, never to relay it back to me." },
   { name: "Hands", file: "mochi-* tools", href: null, note: "About forty small command-line tools: mail, calendar, chats, the phone, the password vault, a browser. Wired to my accounts, so not public. In a session we write yours." },
