@@ -57,8 +57,8 @@ const proof = [
   },
   {
     name: "Mochi",
-    href: "https://github.com/nuxdie/xpet-mochi",
-    note: "An AI agent that reads mail, calendar and chats through narrow tools and acts only after a yes. The guardrails are the product.",
+    href: "/mochi/",
+    note: "A personal AI agent that runs the admin of my life: about 40 emails a day, bookings, filing, follow-ups. It asks before it messages a person or spends money. The guardrails are the product.",
   },
   {
     name: "tg-archive",

@@ -113,6 +113,7 @@ const elsewhere = [
   { label: "YouTube", href: "https://www.youtube.com/@artemops" },
   { label: "Blog", href: "https://blog.tsatsin.com/" },
   { label: "Podcast", href: "https://podcast.tsatsin.com/" },
+  { label: "Mochi", href: "/mochi/" },
   { label: "Freelance work", href: "/hire" },
 ];
 
@@ -219,17 +220,25 @@ export default function Home() {
           <div>
             <h3 className="font-display text-3xl font-extrabold tracking-[-0.02em]">Mochi</h3>
             <p className="mt-3 max-w-2xl text-lg leading-8">
-              A small 3D pixel pig that lives on my desktop, with a Claude Code agent for a brain. It reads my mail,
-              calendar and chats through narrow tools, keeps track of what I&apos;ve promised people, and does nothing
-              in the world until I say yes. It&apos;s how I learn, hands-on, what an agent should and shouldn&apos;t
-              do on its own. Also it hops when you pet it.
+              A small 3D pixel pig on my desktop with an AI agent for a brain, and it runs the boring half of my life.
+              It reads my mail, calendar, chats and phone, does the work (about 40 emails a day), and asks me only
+              before it messages a person in my name or spends my money. One Python file, one Postgres database, a
+              plain-English brief. Also it hops when you pet it.
             </p>
-            <a
-              href="https://github.com/nuxdie/xpet-mochi"
-              className="mt-5 inline-block font-display font-bold text-ink underline decoration-pigdeep decoration-[3px] underline-offset-4 hover:decoration-ink"
-            >
-              Code on GitHub
-            </a>
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+              <a
+                href="/mochi/"
+                className="inline-block font-display font-bold text-ink underline decoration-pigdeep decoration-[3px] underline-offset-4 hover:decoration-ink"
+              >
+                How it works, and how to get your own
+              </a>
+              <a
+                href="https://github.com/nuxdie/mochi2"
+                className="inline-block font-display font-bold text-ink underline decoration-pigdeep decoration-[3px] underline-offset-4 hover:decoration-ink"
+              >
+                Code on GitHub
+              </a>
+            </div>
           </div>
         </article>
 

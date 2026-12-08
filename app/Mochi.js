@@ -24,7 +24,7 @@ const LINES = [
   "I live on his desktop. He built me.",
   "He trusts his own test over a benchmark.",
   "Ask him about the talking robot vacuums.",
-  "I only act after he says yes. Good policy.",
+  "I ask him before I message anyone. Good policy.",
 ];
 
 export default function Mochi() {
