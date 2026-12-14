@@ -64,10 +64,20 @@ export const metadata = {
     "A personal AI agent that has run one real life since October 2026. Try the real phone app on a recorded day, replay three real loops from its database, see the real window, and get your own.",
   alternates: { canonical: "https://tsatsin.com/mochi/" },
   openGraph: {
-    title: "Mochi: it does the work. I tap Send.",
-    description: "Try the real app on a recorded day, replay real loops from its database, and get your own.",
+    type: "website",
+    siteName: "tsatsin.com",
+    title: "Mochi, my personal AI agent",
+    description: "Mochi reads my mail, keeps my calendar and drafts replies. Try a day in the app and see what still needs my tap.",
     url: "https://tsatsin.com/mochi/",
-    images: [{ url: "/mochi-media/og.jpg", width: 1200, height: 630, alt: "The Mochi phone app with a message waiting for a tap" }],
+    images: [
+      {
+        url: "/mochi-media/mochi-share.png",
+        type: "image/png",
+        width: 1200,
+        height: 630,
+        alt: "Mochi the pig. It does the work. I tap Send.",
+      },
+    ],
   },
 };
 
