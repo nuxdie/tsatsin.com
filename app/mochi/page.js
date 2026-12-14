@@ -63,6 +63,10 @@ export const metadata = {
   description:
     "A personal AI agent that has run one real life since October 2026. Try the real phone app on a recorded day, replay three real loops from its database, see the real window, and get your own.",
   alternates: { canonical: "https://tsatsin.com/mochi/" },
+  icons: {
+    icon: { url: "/mochi-app/pig.png", type: "image/png", sizes: "144x144" },
+    apple: "/mochi-app/pig.png",
+  },
   openGraph: {
     type: "website",
     siteName: "tsatsin.com",
