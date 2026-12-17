@@ -45,3 +45,8 @@ for(const [i,ids] of pilot.entries()){
  assert(!trial(i,ids).pass)
  assert(ids.every(id=>Object.hasOwn(start(tasks[i]).observe().tools,id)))
 }
+for(const [i,location] of [[24,'here'],[25,'back']]){
+ const both=['read:Morning','read:Evening',location,'first']
+ assert(trial(i,[...both,'check','clear','check','finish']).pass,'Both shift entries can be verified together')
+ assert(!trial(i,[...both,'clear','check','finish']).pass,'Verify the shifts before removing provisional availability')
+}

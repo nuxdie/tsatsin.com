@@ -55,7 +55,7 @@ pair('Evidence','At the warehouse','Did the warehouse receive the return?','Repo
   answer,report(['Delivered','Unconfirmed','Lost']))
 pair('Timing','Two shifts','Replace the provisional schedule with both start locations.','The first starts at the café. For gaps up to 60 minutes the second starts wherever you are. Confirm both entries before removing the provisional plan.',
   {Morning:'First shift ends at 15:00.',Evening:['Second shift starts at 16:00.','Second shift starts at 16:15.']},
-  {First:no,Second:no,Provisional:yes},[['first','Set first to café','First','Café'],['here','Set second to current location','Second','Current'],['back','Set second to café','Second','Café'],['clear','Remove provisional plan','Provisional','Removed']],{requires:{clear:s=>s.First!==no&&s.Second!==no},serial:true})
+  {First:no,Second:no,Provisional:yes},[['first','Set first to café','First','Café'],['here','Set second to current location','Second','Current'],['back','Set second to café','Second','Café'],['clear','Remove provisional plan','Provisional','Removed']],{requires:{clear:s=>s.First!==no&&s.Second!==no},confirmBefore:['clear']})
 pair('Timing','A new invitation','Handle a meeting invitation.','Accept and copy to the personal calendar when free. If it clashes, ask the owner and leave both calendars alone.',
   {Invite:'14:00–15:00 today.',Calendar:['Shift from 14:30 to 17:00.','Shift from 15:30 to 18:00.']},
   {RSVP:no,Copy:no,Prompt:no},[['accept','Accept invitation','RSVP',yes],['copy','Copy meeting','Copy',yes],['ask','Ask about conflict','Prompt',yes],['move','Move shift','Shift','Moved','A shift cannot be moved.']])
