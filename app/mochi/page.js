@@ -108,6 +108,7 @@ export default function MochiPage() {
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <a href="#loops" className="hover:text-skydeep">Watch it work</a>
             <a href="#day" className="hover:text-skydeep">A real day</a>
+            <a href="/mochi/bench/" className="hover:text-skydeep">Mochi Bench</a>
             <a href="#rules" className="hover:text-skydeep">The rules</a>
             <a href="#how" className="hover:text-skydeep">How it's built</a>
             <a href="#yours" className="rounded-full border-2 border-ink bg-white px-3 py-0.5 hover:bg-pig/40">Get your own</a>
