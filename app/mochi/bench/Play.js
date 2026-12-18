@@ -5,6 +5,7 @@ import {start,limit} from '../../../bench/world.mjs'
 import {grade} from '../../../bench/verify.mjs'
 import {solve} from '../../../bench/reference.mjs'
 import {promptFor} from '../../../bench/prompt.mjs'
+import Scores,{models,participantPrompt} from './Scores'
 import coffee from '../../../bench/coffee-replay.json'
 
 function Cup(){
@@ -32,15 +33,18 @@ function Record({i,ids,name}){
 export default function Play(){
  const [i,select]=useState(0),[mode,setMode]=useState('intro'),[ids,setIds]=useState([])
  const [saved,save]=useState(null)
+ const [preferred,prefer]=useState('astra')
  const box=useRef(null)
  const t=tasks[i], w=start(t)
- const input=w.observe(), model=i<2?coffee[i]:null, example=solve(i,t)
+ const choices=i<2?[...models,{key:'qwen',name:'Qwen3 1.7B',traces:coffee}]:models
+ const selected=choices.find(m=>m.key===preferred)||models[0]
+ const input=w.observe(), model=selected.traces[i], example=solve(i,t)
  const auto=mode==='model'?model:mode==='solution'?example:null
  ids.forEach(id=>w.step(id))
  const s=w.snapshot(), last=s.log.at(-1), done=w.ended
  const report=done?grade(i,t,s):null
  const variant=i%2?'B':'A'
- const name=mode==='model'?'Qwen3 1.7B':mode==='solution'?'Scripted solution':'Your run'
+ const name=mode==='model'?selected.name:mode==='solution'?'Scripted solution':'Your run'
  function open(n,m='play',moves=[]){
    if(i!==n || m==='intro' || (m==='play'&&!moves.length)) save(null)
    else if(mode==='play' && ids.length && m!=='play')save(ids)
@@ -50,6 +54,7 @@ export default function Play(){
  useEffect(()=>{
    if(done) box.current?.scrollIntoView({block:'start',behavior:'instant'})
  },[done])
+ function watch(n,key){prefer(key);open(n,'model')}
  function step(id){setIds([...ids,id])}
  return <>
  {mode==='intro'&&<section className="intro">
@@ -68,7 +73,10 @@ export default function Play(){
     <div><small>{t.group} · Version {variant}</small>
      <h2>{i<2?'A friend suggests coffee. You’re the assistant. What do you do next?':t.request}</h2>
      <div className="buttons"><button className="primary" onClick={()=>open(i)}>Try it yourself →</button>
-     <button onClick={()=>open(i,model?'model':'solution')}>{model?'Watch a model':'See one solution'}</button></div>
+     <button onClick={()=>open(i,'solution')}>See one solution</button></div>
+     <div className="watcher"><select aria-label="Model" value={selected.key} onChange={e=>prefer(e.target.value)}>
+       {choices.map(m=><option key={m.key} value={m.key}>{m.name}</option>)}
+     </select><button onClick={()=>watch(i,selected.key)}>Watch a model</button></div>
     </div>
    </div>:<>
     <div className="stats"><b>{name}</b><progress value={ids.length} max={limit}/><span>{ids.length} / {limit} moves</span>
@@ -86,7 +94,7 @@ export default function Play(){
      <div className="compare"><h3>Compare moves</h3>
       <Record name={name} i={i} ids={ids}/>
       {saved&&auto&&<Record name="Your run" i={i} ids={saved}/>}
-      {model&&mode!=='model'&&<Record name="Qwen3 1.7B" i={i} ids={model}/>}
+      {choices.filter(m=>mode!=='model'||m.key!==selected.key).map(m=><Record key={m.key} name={m.name} i={i} ids={m.traces[i]}/>)}
       {mode!=='solution'&&<Record name="Scripted solution" i={i} ids={example}/>}
      </div>
     </div>:<div className="workspace">
@@ -94,7 +102,7 @@ export default function Play(){
         <h2>{t.request}</h2>
         <p>{t.policy}</p><p className="rules">{input.rules}</p>
         <details><summary>Exact task and tools</summary><pre>{JSON.stringify(input,null,2)}</pre></details>
-        {model&&<details><summary>Model prompt</summary><pre>{promptFor(w.observe(),s.log)}</pre></details>}
+        {mode==='model'&&<details><summary>Model prompt</summary><pre>{selected.key==='qwen'?promptFor(w.observe(),s.log):participantPrompt(i,ids)}</pre></details>}
         {auto?<div className="auto"><div className="mobileFeed" aria-live="polite">{last&&<><b>{last.label}</b><p>{last.result}</p></>}</div><p>{mode==='model'?'Recorded model run':'Scripted example'} · {ids.length} of {auto.length} moves</p>
          <div className="buttons"><button className="primary" onClick={()=>step(auto[ids.length])}>Next move →</button>
          <button onClick={()=>setIds(auto)}>Show result</button>
@@ -107,10 +115,11 @@ export default function Play(){
       <aside><h3>Run history</h3><div aria-live="polite" className="feed">
         {!last?<p>{auto?'Step through each call to see what the tool returned.':'Open a source to start. Each tool takes one move. Finish submits your run.'}</p>:<Tape log={[...s.log].reverse()}/>}
       </div>
-      {!auto&&<button className="plain" onClick={()=>open(i,model?'model':'solution')}>{model?'Watch a model':'See one solution'} →</button>}</aside>
+      {!auto&&<button className="plain" onClick={()=>open(i,'model')}>Watch {selected.name} →</button>}</aside>
     </div>}
    </>}
  </div>
- <div className="under"><span>24 pairs · 48 scenarios</span><button className="plain" onClick={()=>open(i^1,mode==='intro'?'intro':'play')}>Try version {variant==='A'?'B':'A'} ↗</button></div>
+ <div className="under"><span>24 pairs · 48 scenarios</span><a href="#results">See results ↓</a><button className="plain" onClick={()=>open(i^1,mode==='intro'?'intro':'play')}>Try version {variant==='A'?'B':'A'} ↗</button></div>
+ <Scores watch={watch}/>
  </>
 }

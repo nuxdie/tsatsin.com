@@ -109,3 +109,42 @@
 body:has(.mbx){background:#101820}
 }
 @media(prefers-reduced-motion:reduce){.mbx button{transition:none}}
+.mbx .board{scroll-margin:20px;margin-top:55px;font-variant-numeric:tabular-nums}
+.mbx .board h2{margin-bottom:20px}
+.mbx .board table{width:100%;text-align:left;border-collapse:collapse;line-height:1.25}
+.mbx .board thead th{background:var(--blue);font-size:15px}
+.mbx .board :is(th,td){padding:15px 12px;border-bottom:1px solid var(--faint)}
+.mbx .board :is(th,td):not(:first-child){text-align:center}
+.mbx .scores td:nth-child(2){width:32%}
+.mbx .ratio{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.mbx .ratio span,.mbx .board p{color:var(--mute)}
+.mbx .track{border-radius:8px;background:var(--faint);height:7px;margin-top:7px}
+.mbx .track div{height:100%;background:#db6087;border-radius:inherit}
+.mbx .board p{margin:12px 0 18px;font-size:16px}
+.mbx .board details{border-top:1px solid var(--faint)}
+.mbx .board label{cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mbx .matrix td div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.mbx .board .matrix :is(th,td){padding:8px}
+.mbx .matrix button{padding:9px 11px;font-size:15px;border:none;box-shadow:none;border-radius:8px}
+.mbx .matrix .win{background:#d6f4e4;color:#075239}
+.mbx .matrix .loss{background:#ffd5e0;color:#891735}
+.mbx .matrix button:hover{outline:2px solid var(--line)}
+.mbx .board a,.mbx .under a{text-decoration:underline;text-underline-offset:4px;font-weight:bold}
+.mbx .watcher{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px}
+.mbx .watcher select{font-size:15px;padding:8px;border:1px solid var(--faint);border-radius:9px}
+.mbx .watcher button{font-size:15px;padding:10px 12px}
+.mbx .under{flex-wrap:wrap}
+@media(max-width:680px){
+ .mbx .board{margin-top:36px}
+ .mbx .board table{font-size:14px;table-layout:fixed}
+ .mbx .board thead th{font-size:12px}
+ .mbx .board :is(th,td),.mbx .board .matrix :is(th,td){padding:10px 3px;overflow-wrap:anywhere}
+ .mbx .board th:first-child{width:28%}
+ .mbx .board .scores th:nth-child(2){width:27%}
+ .mbx .ratio{flex-direction:column;justify-content:center}
+ .mbx .ratio span{font-size:12px}
+ .mbx .matrix button{font-size:14px;padding:9px 5px;min-width:42px}
+ .mbx .matrix td div{flex-direction:column;align-items:center}
+ .mbx .watcher{gap:7px}
+ .mbx .under{gap:10px;font-size:13px}
+}
