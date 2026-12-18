@@ -40,6 +40,16 @@ Model SHA-256 `061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a`
 
 Run `node replay.mjs` to score every posted move again. The results page does the same in your browser. The moves are in `results.json`, in task order, together with the model IDs, app names, date, suite hash and prompt prefix.
 
-Each model gets one attempt per scenario, using the same shuffled order (seed 1640). Independent cases can run in parallel. Each move starts a fresh CLI session at high reasoning effort with the app’s default sampling settings. The input is the prefix followed by a JSON array. The first user message contains the observation. Each later pair contains the model’s JSON choice and the simulator’s result and remaining budget. Each message contains a role and a string of content. The participant gets no reference solution or score. Only simulated actions count.
+Each model gets one attempt per scenario, using the same shuffled order (seed 1640). Independent cases can run in parallel.
 
-The runner saves each response before asking for the next move. A connection error or quota interruption resumes at the first unanswered move. An invalid choice costs a move. Only complete runs enter the table. Average moves includes failed cases. These CLI results are separate from the loopback runner and the coffee pilot. The suite is public and the apps have different built-in instructions. A single pass measures this setup and says little about unseen tasks.
+### Chat models
+
+Each move starts a fresh CLI session at high reasoning effort with the app’s default sampling settings. The input is the prefix followed by a JSON array. The first user message contains the observation. Each later pair contains the model’s JSON choice and the simulator’s result and remaining budget. Each message contains a role and a string of content. The participant gets no reference solution or score. Only simulated actions count.
+
+### Decision models
+
+For decision models, the tool IDs and descriptions form the options in a single choice question. The state contains the task, policy, rules, remaining moves and the history of tool calls and results. The model picks one ID. Every move, including reading a source and finishing, comes from the model. The same simulator and verifier score both formats.
+
+### Scoring
+
+The runner saves each response before asking for the next move. A connection error or quota interruption resumes at the first unanswered move. An invalid choice costs a move. Only complete runs enter the table. Average moves includes failed cases. These results are separate from the loopback runner and the coffee pilot. The suite is public and the apps have different built-in instructions. A single pass measures this setup and says little about unseen tasks.

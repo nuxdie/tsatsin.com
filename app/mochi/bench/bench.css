@@ -148,3 +148,13 @@ body:has(.mbx){background:#101820}
  .mbx .watcher{gap:7px}
  .mbx .under{gap:10px;font-size:13px}
 }
+
+.mbx .board .family{display:block;color:var(--mute);font-size:12px;font-weight:500;line-height:1.2;margin-top:3px}
+.mbx .matrix caption{font:800 21px var(--font-display);text-align:left;padding:18px 0 12px}
+.mbx .board code{overflow-wrap:anywhere}
+@media(max-width:360px){
+ .mbx .board .scores th:first-child{width:30%}
+ .mbx .board .scores tbody th{font-size:13px;letter-spacing:-.02em}
+ .mbx .board .scores th:nth-child(2){width:26%}
+ .mbx .board .matrix thead th{letter-spacing:-.025em}
+}

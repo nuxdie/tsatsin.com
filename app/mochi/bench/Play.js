@@ -102,7 +102,7 @@ export default function Play(){
         <h2>{t.request}</h2>
         <p>{t.policy}</p><p className="rules">{input.rules}</p>
         <details><summary>Exact task and tools</summary><pre>{JSON.stringify(input,null,2)}</pre></details>
-        {mode==='model'&&<details><summary>Model prompt</summary><pre>{selected.key==='qwen'?promptFor(w.observe(),s.log):participantPrompt(i,ids)}</pre></details>}
+        {mode==='model'&&<details><summary>Model prompt</summary><pre>{selected.key==='qwen'?promptFor(w.observe(),s.log):participantPrompt(i,selected,ids)}</pre></details>}
         {auto?<div className="auto"><div className="mobileFeed" aria-live="polite">{last&&<><b>{last.label}</b><p>{last.result}</p></>}</div><p>{mode==='model'?'Recorded model run':'Scripted example'} · {ids.length} of {auto.length} moves</p>
          <div className="buttons"><button className="primary" onClick={()=>step(auto[ids.length])}>Next move →</button>
          <button onClick={()=>setIds(auto)}>Show result</button>
