@@ -1,3 +1,4 @@
+import Pig, { PigAtWork } from "../Pig";
 import Phone from "./Phone";
 import Loops from "./Loops";
 import Day from "./Day";
@@ -223,7 +224,7 @@ export default function MochiPage() {
                   It lives on my desktop and walks on my windows. A dot on it means something is waiting. A click opens
                   the window; a right-click, a one-line ask box.
                 </p>
-                <img src="/mochi-media/pig-costumes.png" alt="The pig in four outfits: every day, autumn scarf, Halloween hat, winter hat" width="960" height="250" className="mt-4 w-full rounded-xl border-2 border-ink/15" loading="lazy" />
+                <PigAtWork />
               </figcaption>
             </figure>
 
@@ -503,7 +504,7 @@ mochi-marktplaats send CHAT "..."   # waits for my tap`}
       <footer className="border-t-2 border-ink bg-pig/30">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-5 py-14 md:px-10">
           <div className="flex items-center gap-5">
-            <img src="/mochi-app/pig.png" alt="" className="h-16 w-16" />
+            <Pig size={72} />
             <div>
               <p className="font-display text-2xl font-extrabold">Everyone needs their own pig.</p>
               <p className="mt-1 text-slate">

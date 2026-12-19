@@ -1,5 +1,7 @@
 "use client";
 
+import Pig from "../Pig";
+
 import { useEffect, useRef, useState } from "react";
 import { loops, NODES } from "./loopdata";
 
@@ -264,6 +266,7 @@ export default function Loops() {
         {/* What happened at this moment */}
         <div className="grid gap-6 p-5 md:grid-cols-[0.85fr_1.15fr] md:gap-10 md:p-8">
           <div>
+            <div className="float-right ml-3"><Pig scene={s.scene} size={86} /></div>
             <p className="font-mono text-sm font-bold text-skydeep">
               {loop.day} · {s.t}
             </p>

@@ -1,3 +1,4 @@
+import Pig from "./Pig";
 import Mochi from "./Mochi";
 
 const roles = [
@@ -190,33 +191,7 @@ export default function Home() {
         <h2 className="font-display text-4xl font-extrabold tracking-[-0.025em] md:text-5xl">Things I&apos;ve built</h2>
 
         <article className="mt-12 grid gap-8 rounded-[32px] border-2 border-ink bg-pig/25 p-8 md:grid-cols-[auto_1fr] md:items-center md:p-12">
-          <svg viewBox="0 0 12 10" width="132" height="110" shapeRendering="crispEdges" aria-hidden="true">
-            {[
-              ".dd......dd.",
-              ".dpp....ppd.",
-              ".pppppppppp.",
-              "pppppppppppp",
-              "ppkwppppkwpp",
-              "ppkkppppkkpp",
-              "pppddddddppp",
-              "pppdkddkdppp",
-              "pppddddddppp",
-              "pppppppppppp",
-            ].flatMap((row, y) =>
-              [...row].map((c, x) =>
-                c === "." ? null : (
-                  <rect
-                    key={`${x}-${y}`}
-                    x={x}
-                    y={y}
-                    width="1"
-                    height="1"
-                    fill={{ p: "#F29BB0", d: "#C9667F", k: "#14202B", w: "#FFFFFF" }[c]}
-                  />
-                )
-              )
-            )}
-          </svg>
+          <Pig scene="mail" size={132} />
           <div>
             <h3 className="font-display text-3xl font-extrabold tracking-[-0.02em]">Mochi</h3>
             <p className="mt-3 max-w-2xl text-lg leading-8">

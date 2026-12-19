@@ -321,8 +321,13 @@ function sheet(title, items) {
 }
 function closeSheet() { S.sheet = null; $("shade").hidden = $("sheet").hidden = true; }
 
+var pig = phonePig($("mochi"), window.wardrobe);
+function dressPig() {
+  pig.update(S.active && S.screen == "list" && !$("bar-list").hidden, pigScene(S.list));
+}
 function setScreen(name, still) {
   S.screen = name;
+  dressPig();
   document.body.classList.toggle("still", !!still);
   document.body.classList.toggle("in-chat", name == "chat");
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -601,6 +606,7 @@ function drain() {  // the line under a held answer runs from when he tapped, ho
   document.querySelectorAll(".pill.held").forEach(function (e) { e.style.animationDelay = (S.held ? S.held.at - Date.now() : 0) + "ms"; });
 }
 function drawList() {
+  dressPig();
   var out = [], last = null, open = {}, waits = 0, items = [];
   if (!N.linked()) {
     out.push('<div class="empty"><b>This phone is not linked to Mochi yet</b>Run the app’s install script on the desk with the phone connected.</div>');
@@ -1028,7 +1034,7 @@ document.addEventListener("click", function (e) {
       if (S.screen != "list") closeThread();
       ask.about = about; ask.changed(); ask.ta.focus();
       break;
-    case "phone": look(); showPhone(); break;
+    case "phone": pig.cheer(); look(); showPhone(); break;
     case "amiss": var lost = amiss(); if (lost.length == 1) N.fix(lost[0].key); else showPhone(); break;
     case "fix": closeSheet(); N.fix(d.key); break;
   }
@@ -1107,6 +1113,7 @@ app.poke = function () {  // the brain told the phone something changed: draw it
 };
 app.pause = function () {
   S.active = false;
+  dressPig();
   deliver();  // an answer still held goes now: he has left
   if (S.screen == "chat" && S.conv != null) keep(reply);
   saveDrafts();
