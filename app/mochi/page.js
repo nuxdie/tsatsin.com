@@ -1,5 +1,6 @@
 import Pig, { PigAtWork } from "../Pig";
 import Phone from "./Phone";
+import { Recording } from "./Recording";
 import Loops from "./Loops";
 import Day from "./Day";
 import Guess from "./Guess";
@@ -13,7 +14,7 @@ const parts = [
   { name: "The brief", file: "MOCHI.md", href: "https://github.com/nuxdie/mochi2/blob/main/MOCHI.md", note: "Who it is and what it may do, in 250 lines of plain English. Every run reads it, with the documents about me under it." },
   { name: "Senses", file: "watch/", href: "https://github.com/nuxdie/mochi2/tree/main/watch", note: "Tiny scripts, each run every N seconds, each printing one line per thing worth noticing." },
   { name: "Memory", file: "embedder", href: "https://github.com/nuxdie/mochi2/blob/main/embedder", note: "Everything it saw, did or was told, searchable by meaning: 22,000+ passages, embedded on my own machine." },
-  { name: "The window", file: "pet_panel.py", href: "https://github.com/nuxdie/mochi2/blob/main/pet_panel.py", note: "The desktop window in the screenshots above." },
+  { name: "The window", file: "pet_panel.py", href: "https://github.com/nuxdie/mochi2/blob/main/pet_panel.py", note: "The GTK desktop window behind the interactive demo." },
   { name: "The pig and the phone app", file: "xpet-mochi", href: "https://github.com/nuxdie/xpet-mochi", note: "The 3D pig on my desktop and the Android app. The repo is the October snapshot; the app's current page is the one running in the phone at the top." },
   { name: "Wall clocks", file: "clock_v3_cpp", href: "https://github.com/nuxdie/clock_v3_cpp", note: "Two Raspberry Pi clocks: my calendar, the weather, what to wear, and a microphone." },
   { name: "Telegram archive", file: "tg-archive", href: "https://github.com/nuxdie/tg-archive", note: "My Telegram history, self-hosted. It reads it to know my plans, never to relay it back to me." },
@@ -62,7 +63,7 @@ const sessionMail =
 export const metadata = {
   title: "Mochi: it does the work, I tap Send · Artem Tsatsin",
   description:
-    "A personal AI agent that has run one real life since October 2026. Try the real phone app on a recorded day, replay three real loops from its database, see the real window, and get your own.",
+    "A personal AI agent that has run one real life since October 2026. Try the phone app and desktop window on one recorded day, replay three real loops from its database, and get your own.",
   alternates: { canonical: "https://tsatsin.com/mochi/" },
   icons: {
     icon: { url: "/mochi-app/pig.png", type: "image/png", sizes: "144x144" },
@@ -96,7 +97,7 @@ function H2({ children, className = "" }) {
 
 export default function MochiPage() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-chalk text-ink">
+    <Recording>
       {/* First screen: what it is, and the thing itself */}
       <section className="mx-auto max-w-6xl px-5 pb-16 pt-8 md:px-10 md:pt-10">
         <nav className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm font-semibold">
@@ -134,7 +135,7 @@ export default function MochiPage() {
             </p>
           </div>
 
-          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div id="phone" className="scroll-mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <Phone />
           </div>
 
@@ -521,6 +522,6 @@ mochi-marktplaats send CHAT "..."   # waits for my tap`}
           </a>
         </div>
       </footer>
-    </main>
+    </Recording>
   );
 }

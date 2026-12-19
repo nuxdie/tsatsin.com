@@ -1,0 +1,71 @@
+/* Desktop proportions and controls, over the phone app's message renderer. */
+html { font-size: 15px; }
+body { font-family: Cantarell, system-ui, sans-serif; }
+button:not(:disabled), .row[data-conv] { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.row:hover, .ahead:hover, #sheet button:hover { background: var(--soft); }
+.row[aria-current="true"] { background: var(--tint); }
+.bar {
+  min-height: 48px;
+  padding: 3px 8px;
+  background: linear-gradient(#ebe8e5, #dfdcd9);
+  border-bottom: 1px solid #c9c6c3;
+}
+.bar .icon, #new-chat {
+  height: 34px;
+  background: linear-gradient(white, #f4f3f2);
+  border: 1px solid #c9c6c3;
+  box-shadow: 0 1px 1px #0001;
+  border-radius: 6px;
+}
+.bar .icon { width: 36px; }
+.bar .icon svg { width: 18px; height: 18px; }
+.bar .icon:hover, #new-chat:hover { background: #fff; border-color: #888; }
+#new-chat { padding: 0 10px; font-size: .9rem; margin-right: 4px; }
+.who { min-height: 38px; }
+.who h1 { margin-left: 4px; font-size: 1rem; font-weight: 650; }
+.pig { width: 38px; height: 38px; margin-left: 0; }
+#bar-chat { padding: 3px 8px; }
+#title { margin: 0 10px; font-size: .94rem; font-weight: 600; -webkit-line-clamp: 1; }
+.bar.entry input { height: 34px; margin: 0 6px; padding: 0 6px; background: white; border-radius: 6px; }
+#examples { display: none; }
+.ahead { background: #f7f6f5; padding: 10px 12px 10px 23px; }
+.group { padding: 14px 12px 3px 23px; font-weight: 700; letter-spacing: .025em; }
+.row { padding: 8px 12px 8px 0; min-height: 40px; }
+.mark { width: 23px; }
+.row .name, .row.ask .name { color: var(--fg); font-size: .94rem; -webkit-line-clamp: 1; }
+.row.fresh .name { font-weight: 650; }
+.rest.two { -webkit-line-clamp: 1; }
+.rest.asked { font-size: .92rem; -webkit-line-clamp: 3; }
+.row .words { padding: 6px 10px; font-size: .92rem; }
+.row .pills, article .pills { gap: 6px; margin-top: 7px; }
+.pill, .pill.undo { min-width: 0; min-height: 32px; border: 1px solid var(--accent); padding: 4px 12px; background: transparent; font-size: .92rem; }
+.row .pill { font-size: .87rem; padding: 3px 9px; }
+.pill:not(.chosen):hover, .pill.chosen { background: var(--accent); color: white; }
+#t { width: min(100%, 38rem); margin: 0 auto; padding: 0 clamp(16px, 4vw, 36px) 24px; }
+.composer { background: #f8f7f6; padding: 8px 12px; }
+.field { background: white; border: 1px solid #c9c6c3; border-radius: 12px; }
+.field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.field textarea, .bar.entry input { font-size: 16px; }
+.field .icon { width: 38px; }
+#sheet { max-width: 30rem; margin: auto; box-shadow: 0 0 30px #0002; }
+#sheet button { min-height: 44px; }
+#toast { width: max-content; }
+@media (min-width: 700px) {
+  body { --side: clamp(310px, 37%, 406px); }
+  body.in-chat #list { visibility: visible; transition: none; }
+  #list { right: auto; width: var(--side); border-right: 1px solid #d5d3d1; }
+  #chat { left: var(--side); }
+  #chat, body.in-chat #chat { transition: none; }
+  #b-back, #waits, body.in-chat #ask { display: none; }
+  #ask, #examples { position: fixed; left: var(--side); right: 0; bottom: 0; }
+  #examples { top: 0; bottom: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #examples h2, #examples p { margin: 0 0 10px; }
+  #examples p { color: var(--muted); }
+  #examples button { padding: 8px 14px; margin-top: 6px; border: 1px solid var(--line); border-radius: 24px; }
+  #examples button:hover { background: var(--tint); }
+  body.in-chat #examples { display: none; }
+  .composer { padding-inline: max(14px, (100% - 38rem) / 2); }
+  #ask { padding-inline: max(14px, (100% - var(--side) - 38rem) / 2); }
+  .row .pill { min-height: 28px; }
+}

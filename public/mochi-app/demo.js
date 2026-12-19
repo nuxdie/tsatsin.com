@@ -1,7 +1,9 @@
-/* The phone app's own page (app.js, app.css: unchanged), with a stand-in for the Android app around it and a
+/* The phone and desktop demos, with a stand-in for the Android app around it and a
    recording in place of the brain. The conversations are real ones from early December 2026; other people's names
    and addresses are changed, and waits that took hours take seconds. Nothing here talks to anything. */
-(function () {
+// Keep the clock and the conversations on this page only. Each view has its own
+// navigation and drafts. Opening /mochi-app/ directly still works on its own.
+function makeRecording(poke) {
   // The recording's clock: Tuesday 8 December 2026, 16:20, running on from when the page opens.
   var Real = Date, off = new Real(2026, 11, 8, 16, 20, 0).getTime() - Real.now();
   function D(a, b, c, d, e, f, g) {
@@ -10,7 +12,6 @@
     return n == 0 ? new Real(Real.now() + off) : n == 1 ? new Real(a) : new Real(a, b, c === undefined ? 1 : c, d || 0, e || 0, f || 0, g || 0);
   }
   D.prototype = Real.prototype; D.now = function () { return Real.now() + off; }; D.parse = Real.parse; D.UTC = Real.UTC;
-  window.Date = D;
 
   function two(n) { return ("0" + n).slice(-2); }
   function stamp(d) { d = d || new D(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds()); }
@@ -162,8 +163,9 @@
     due = due.filter(function (d) { if (D.now() >= d[0]) { d[1](); return false; } return true; });
   }
   function finish(c, sec, text, more) {  // the run in this conversation ends with these words
+    var run = T[c].working;
     due.push([later(sec), function () {
-      var t = T[c]; if (!t || !t.working) return;
+      var t = T[c]; if (!t || t.working !== run) return;
       t.working = null;
       var m = msg("Mochi", stamp(), text, {state: "result", "new": true, model: "claude-opus-5-5"});
       for (var k in more || {}) m[k] = more[k];
@@ -173,7 +175,7 @@
     }]);
   }
   function work(c, lines, each) { T[c].working = {since: stamp(), model: "claude-opus-5-5", lines: lines, each: each || 3}; }
-  function poke() { try { window.app.poke(); } catch (e) { } }
+
 
   // The page itself was the job in conversation 13: it lands a little after the visitor arrives.
   finish(13, 48, "It's live: **tsatsin.com/mochi**. The phone on it runs this app on a recording of today, the loops are replayed from the database, and the window pictures are the real window.", {model: "claude-fable-5-2"});
@@ -198,7 +200,10 @@
       if (!t) return {error: "This conversation is no longer available."};
       var out = JSON.parse(JSON.stringify({conv: +m.conv, title: t.title, back: t.working ? null : t.back, messages: t.messages,
                                            working: t.working ? {since: t.working.since, model: t.working.model, doing: doing(t)} : null}));
-      t.messages.forEach(function (x) { if (!x.question) x["new"] = false; });
+      if (m.read && t.messages.some(function (x) { return x["new"] && !x.question; })) {
+        t.messages.forEach(function (x) { if (!x.question) x["new"] = false; });
+        poke();
+      }
       return out;
     }
     if (path == "/pet-stop") {
@@ -248,9 +253,44 @@
       if (a[4]) a[4]();
       work(c, a[0], a[1]);
       finish(c, a[0] == "plain" ? 4 : a[0] == "tuya" ? 13 : 8, a[2], a[3]);
-      return {accepted: true};
+      return {accepted: true, conv: c};
     }
     return {error: "That is not part of the recording."};
+  }
+
+  return {
+    Date: D, answers: {}, request: fake,
+    title: function (id) { return T[id] && T[id].title; },
+    ask: function (text, conv) { return fake("/send", {id: "e" + (++seq), conv: conv, text: text}).conv; }
+  };
+}
+
+(function () {
+  var desktop = new URLSearchParams(location.search).get("view") === "desktop";
+  var room = window.frameElement && window.frameElement.closest("[data-mochi-run]");
+  function poke() {
+    if (!room) return window.app.poke();
+    room.querySelectorAll("iframe[data-mochi]").forEach(function (frame) {
+      if (frame.contentWindow?.app?.poke) frame.contentWindow.app.poke();
+    });
+  }
+  if (room) {
+    window.frameElement.dataset.mochi = desktop ? "desktop" : "phone";
+    if (room.recordingRun !== room.dataset.mochiRun) {
+      room.recordingRun = room.dataset.mochiRun;
+      room.recording = makeRecording(poke);
+    }
+  }
+  var recording = room ? room.recording : makeRecording(poke);
+  window.Date = recording.Date;
+  // An open thread below the fold must not clear the other view’s unread badge.
+  var visible = true;
+  if (room && window.IntersectionObserver) {
+    visible = false;
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && window.app) window.app.poke();
+    }).observe(document.body);
   }
 
   function note(text) {  // a line for what the recording cannot do
@@ -259,16 +299,23 @@
     el.textContent = text; el.hidden = false;
     clearTimeout(note.t); note.t = setTimeout(function () { el.hidden = true; }, 2600);
   }
-  function tell(what) { try { parent.postMessage({mochiDemo: what}, "*"); } catch (e) { } }
+  function tell(what) { try { parent.postMessage({mochiDemo: what}, location.origin); } catch (e) { } }
   function reply(id, path, body) {
     var data = {};
     try { data = JSON.parse(body || "{}"); } catch (e) { }
-    setTimeout(function () { window.app.done(id, fake(path, data), null); }, path == "/send" ? 350 : 60);
+    setTimeout(function () {
+      if (path == "/pet-thread") data.read = visible;
+      var result = recording.request(path, data);
+      window.app.done(id, result, null);
+      if (["/send", "/pet-answer", "/pet-stop", "/pet-mark"].includes(path)) poke();
+    }, path == "/send" ? 350 : 60);
   }
   var LIGHT = {scheme: "light", fg: "#1b1b1f", bg: "#fdfbff", muted: "#5d5e66", line: "#dcdce4", soft: "#f0f0f6", tint: "#dfe2f9",
                accent: "#4b5aa8", "on-accent": "#ffffff", link: "#3d4c99", danger: "#b3261e"};
+  if (desktop) Object.assign(LIGHT, {fg: "#202020", muted: "#595959", bg: "#fff", soft: "#f3f5f7", accent: "#2269bf", tint: "#d8e8fa", link: "#15549d"});
   var store = {};
   window.Native = {
+    desktop: desktop, answers: recording.answers, notify: poke,
     request: function (id, path, body) { reply(id, path, body); },
     send: function (id, body) { tell({did: "asked"}); reply(id, "/send", body); },
     pick: function () { note("The recording has no files to attach."); },
@@ -293,17 +340,27 @@
     ready: function () { tell({ready: true}); }
   };
 
+  if (desktop) {
+    document.title = "Mochi desktop";
+    document.body.classList.add("desktop");
+    var css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "desktop.css";
+    document.head.appendChild(css);
+  }
+
   // The page around the phone can hand it a recorded ask, or open a conversation.
   addEventListener("message", function (e) {
+    if (e.source !== parent || e.origin !== location.origin) return;
     var d = e.data && e.data.mochiDemo;
     if (!d) return;
-    if (d.open != null) window.app.open(+d.open, (T[d.open] || {}).title);
+    if (d.open != null && recording.title(+d.open)) window.app.open(+d.open, recording.title(+d.open));
     if (d.ask) {
       var c = d.conv != null ? +d.conv : null;
-      fake("/send", {id: "e" + (++seq), conv: c, text: d.ask});
-      var made = c != null ? c : next - 1;
+      if (c != null && !recording.title(c)) return;
+      var made = recording.ask(d.ask, c);
       poke();
-      setTimeout(function () { window.app.open(made, T[made].title); }, 250);
+      setTimeout(function () { window.app.open(made, recording.title(made)); }, 250);
     }
   });
 })();

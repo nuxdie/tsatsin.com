@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRecording } from "./Recording";
 
-// The phone on the page runs the phone app's own page (public/mochi-app: app.js and app.css as shipped in the APK)
+// The phone on the page runs the app's web UI from public/mochi-app
 // against a recording instead of the brain. This component is only the case around it and a few recorded asks.
 const ASKS = [
   { label: "whats in my emails inbox?", send: { ask: "whats in my emails inbox? why is it not being worked on?" } },
@@ -11,14 +12,19 @@ const ASKS = [
 ];
 
 export default function Phone() {
+  const { run, startOver } = useRecording();
+  return <PhoneDemo key={run} startOver={startOver} />;
+}
+
+function PhoneDemo({ startOver }) {
   const frame = useRef(null);
-  const [run, setRun] = useState(0);
   const [waits, setWaits] = useState(null);
   const [minutes, setMinutes] = useState(0);
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
     const heard = (e) => {
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
       const d = e.data && e.data.mochiDemo;
       if (!d) return;
       if ("asks" in d) setWaits(d.asks);
@@ -34,7 +40,7 @@ export default function Phone() {
 
   const say = (m) => {
     setTouched(true);
-    frame.current && frame.current.contentWindow && frame.current.contentWindow.postMessage({ mochiDemo: m }, "*");
+    frame.current && frame.current.contentWindow && frame.current.contentWindow.postMessage({ mochiDemo: m }, location.origin);
   };
   const clock = `16:${String(20 + (minutes % 40)).padStart(2, "0")}`;
 
@@ -57,9 +63,8 @@ export default function Phone() {
               </span>
             </div>
             <iframe
-              key={run}
               ref={frame}
-              src="/mochi-app/"
+              src="/mochi-app/?view=phone"
               title="The Mochi phone app, running on a recording from early December 2026"
               className="block h-[35.5rem] w-full border-0"
             />
@@ -88,15 +93,15 @@ export default function Phone() {
           ))}
           <button
             type="button"
-            onClick={() => { setRun((n) => n + 1); setTouched(false); setWaits(null); }}
+            onClick={startOver}
             className="rounded-full border-2 border-ink/25 px-3 py-1.5 font-semibold text-slate hover:border-ink hover:text-ink"
           >
-            ↺ Start over
+            ↺ Start over on both
           </button>
         </div>
         <p className="mt-3 leading-6 text-slate">
-          The real app, not a mock-up: the same code that is on my phone, fed a recording from early December instead of my
-          server. Other people&apos;s names and addresses are changed, and waits that took hours take seconds.
+          My phone app and the <a href="#desktop" className="font-semibold underline underline-offset-2">desktop window</a> share a
+          recording from early December. Other people&apos;s names and addresses are changed, and waits that took hours take seconds.
         </p>
       </div>
     </div>

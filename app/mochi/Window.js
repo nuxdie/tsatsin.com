@@ -1,36 +1,63 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRecording } from "./Recording";
 
 const VIEWS = [
-  { id: "s501", tab: "A message waits for my tap", alt: "The Mochi desktop window: the list of conversations on the left with two that need me, and on the right a Marktplaats reply with Send it and Deny buttons" },
-  { id: "s507", tab: "The morning note", alt: "The Mochi desktop window showing the morning note: two stops as a column of hours with a live tram diversion, the weather, and a link to read" },
-  { id: "s502", tab: "A real decision", alt: "The Mochi desktop window showing a question about a bike repair with three buttons: two slots and Not now" },
+  { id: 11, tab: "The Marktplaats reply" },
+  { id: 17, tab: "The morning note" },
+  { id: 12, tab: "The bike repair" },
 ];
 
 export default function Window() {
-  const [view, setView] = useState(0);
+  const { run, startOver } = useRecording();
+  return <Desktop key={run} startOver={startOver} />;
+}
+
+function Desktop({ startOver }) {
+  const frame = useRef(null);
+  const [view, setView] = useState(11);
+
+  useEffect(() => {
+    const heard = (event) => {
+      if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
+      const message = event.data?.mochiDemo;
+      if (message?.screen) setView(Number(message.conv));
+    };
+    window.addEventListener("message", heard);
+    return () => window.removeEventListener("message", heard);
+  }, []);
+
   return (
-    <figure>
+    <figure id="desktop" className="scroll-mt-6">
       <div className="flex flex-wrap gap-2">
-        {VIEWS.map((v, i) => (
+        {VIEWS.map(({ id, tab }) => (
           <button
-            key={v.id}
+            key={id}
             type="button"
-            onClick={() => setView(i)}
-            aria-pressed={i === view}
-            className={`rounded-full border-2 border-ink px-3.5 py-1.5 text-sm font-bold ${i === view ? "bg-ink text-white" : "bg-white hover:bg-sky/40"}`}
+            onClick={() => frame.current.contentWindow.postMessage({ mochiDemo: { open: id } }, location.origin)}
+            aria-pressed={id === view}
+            className={`rounded-full border-2 border-ink px-3.5 py-1.5 text-sm font-bold ${id === view ? "bg-ink text-white" : "bg-white hover:bg-sky/40"}`}
           >
-            {v.tab}
+            {tab}
           </button>
         ))}
+        <button type="button" onClick={startOver} className="rounded-full border-2 border-ink/25 px-3.5 py-1.5 text-sm font-semibold text-slate hover:border-ink hover:text-ink">
+          ↺ Start over on both
+        </button>
       </div>
       <div className="mt-4 overflow-hidden rounded-[14px] border-2 border-ink shadow-[8px_8px_0_#14202B]">
-        <img src={`/mochi-media/window-${VIEWS[view].id}.webp`} alt={VIEWS[view].alt} width="1740" height="1284" className="block w-full" loading="lazy" />
+        <iframe
+          ref={frame}
+          src="/mochi-app/?view=desktop"
+          title="Interactive Mochi desktop window on the same recording as the phone"
+          className="block h-[clamp(30rem,75svh,45rem)] w-full border-0"
+        />
       </div>
       <figcaption className="mt-4 text-sm leading-6 text-slate">
-        Screenshots of the window on my desktop (GTK, one Python file), drawing the same recording as the phone above.
-        Left: what needs me, what it&apos;s working on, what&apos;s new, and the line that says what it will come back to on its own.
+        Try my desktop window here in the browser. Pick a bike repair slot, then{" "}
+        <a className="font-semibold underline underline-offset-2" href="#phone">check the phone</a>.
+        They share one recording. Nothing you type leaves this page, and no booking or message goes out.
       </figcaption>
     </figure>
   );

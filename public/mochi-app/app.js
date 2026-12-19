@@ -260,10 +260,11 @@ function linked(text) {  // his own words: as typed, a bare address made a link
 
 // ---- what is on the screen
 
+var answers = N.answers || {};  // the two views share the same four-second undo window
 var S = {
   active: true, screen: "list", conv: null, list: null, drawn: "", query: "", thread: null, shown: {}, first: true, newAt: null,
   pending: [],             // what he just sent that has not come back from the brain yet
-  held: null, going: {},   // the answer he just tapped (it can still be taken back), and the ones on their way
+  going: {},              // answers on their way
   awaiting: {},            // conversations he wrote in from here whose answer he has not looked at yet
   drafts: {}, asked: {list: 0, thread: 0}, fails: 0, sheet: null, find: "", hits: [], hit: 0, menuAt: 0, again: null
 };
@@ -323,7 +324,7 @@ function closeSheet() { S.sheet = null; $("shade").hidden = $("sheet").hidden = 
 
 var pig = phonePig($("mochi"), window.wardrobe);
 function dressPig() {
-  pig.update(S.active && S.screen == "list" && !$("bar-list").hidden, pigScene(S.list));
+  pig.update(S.active && (N.desktop || S.screen == "list") && !$("bar-list").hidden, pigScene(S.list));
 }
 function setScreen(name, still) {
   S.screen = name;
@@ -331,6 +332,7 @@ function setScreen(name, still) {
   document.body.classList.toggle("still", !!still);
   document.body.classList.toggle("in-chat", name == "chat");
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if (N.desktop) markCurrent();
   N.screen(name, S.conv == null ? "" : String(S.conv));
 }
 
@@ -344,7 +346,7 @@ function Composer(root, hint, key, submit) {
     + '<button class="send" data-c="send" aria-label="Send" disabled>' + ICON.up + "</button></div>";
   this.ta = root.querySelector("textarea");
   this.ta.addEventListener("input", function () { me.changed(); });
-  this.ta.addEventListener("keydown", function (e) { if (e.key == "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(me); } });
+  this.ta.addEventListener("keydown", function (e) { if (e.key == "Enter" && !e.isComposing && (e.ctrlKey || e.metaKey || (N.desktop && !e.shiftKey))) { e.preventDefault(); submit(me); } });
   root.addEventListener("click", function (e) {
     var b = e.target.closest("[data-c]");
     if (!b) return;
@@ -516,7 +518,10 @@ function send(c) {
     } else {
       p.accepted = Date.now();
       if (conv != null) { N.watch(String(conv)); S.awaiting[conv] = 1; N.save("awaiting", JSON.stringify(S.awaiting)); }
-      if (about && about.conv) {  // said in the conversation it belongs to: there it is
+      if (N.desktop && conv == null && r.result.conv && S.screen == "list") {
+        if (!$("bar-search").hidden) searching(false);
+        openThread(r.result.conv);
+      } else if (about && about.conv) {  // said in the conversation it belongs to: there it is
         S.pending = S.pending.filter(function (x) { return x !== p; });
         openThread(about.conv, about.name);
       }
@@ -559,7 +564,7 @@ function loadList(mark) {
   });
 }
 function pills(question) {
-  var held = S.held && S.held.sid == question.id && S.held.choice, gone = S.going[question.id];
+  var held = answers.held && answers.held.sid == question.id && answers.held.choice, gone = S.going[question.id];
   if (held || gone) return '<div class="pills"><button class="pill chosen' + (held ? " held" : "") + '">' + esc(held || gone) + "</button>"
     + (held ? '<button class="pill undo" data-act="undo">Undo</button>' : "") + "</div>";
   return '<div class="pills">' + String(question.options || "").split("|").filter(Boolean).map(function (c) {
@@ -603,7 +608,7 @@ function waitingRow(p) {  // an ask on its way to the brain
     + esc(words(p.text) || (p.files[0] && p.files[0].name) || "") + '</span><span class="when">' + (p.accepted ? "just now" : "sending") + "</span></div></div></div>";
 }
 function drain() {  // the line under a held answer runs from when he tapped, however often the row is drawn again
-  document.querySelectorAll(".pill.held").forEach(function (e) { e.style.animationDelay = (S.held ? S.held.at - Date.now() : 0) + "ms"; });
+  document.querySelectorAll(".pill.held").forEach(function (e) { e.style.animationDelay = (answers.held ? answers.held.at - Date.now() : 0) + "ms"; });
 }
 function drawList() {
   dressPig();
@@ -644,6 +649,7 @@ function drawList() {
   }
   var html = out.join("");
   if (html != S.drawn) { $("rows").innerHTML = S.drawn = html; drain(); }
+  if (N.desktop) markCurrent();
   $("waits").textContent = waits; $("waits").hidden = !waits;
   var news = items.filter(function (it) { return it["new"] && !it.question; }).length;
   if (S.list && !S.query && S.told != waits + "/" + news) { S.told = waits + "/" + news; N.waiting(waits, news); }  // the app's own notification line says what waits
@@ -658,7 +664,7 @@ function find(q) {
   find.timer = setTimeout(loadList, 250);
 }
 function searching(on) {
-  $("bar-list").hidden = on; $("bar-search").hidden = !on; $("ask").hidden = on;  // one box to type in at a time
+  $("bar-list").hidden = on; $("bar-search").hidden = !on; $("ask").hidden = !N.desktop && on;  // one box to type in at a time
   if (on) $("q").focus(); else { $("q").value = ""; if (S.query) { S.query = ""; S.list = null; S.drawn = null; loadList(); } $("b-search-clear").hidden = true; }
 }
 function item(conv) {
@@ -704,6 +710,11 @@ function showAhead(picked) {
     + "</div>";
   $("shade").hidden = $("sheet").hidden = false;
   $("sheet").scrollTop = at;
+  if (N.desktop) $("sheet").querySelectorAll("[data-act=pick]").forEach(function (link) {
+    link.tabIndex = 0;
+    link.setAttribute("role", "button");
+    link.setAttribute("aria-expanded", String(link.dataset.id == picked));
+  });
 }
 
 // ---- Mochi on this phone. Nothing to set: what it uses here is on, or the list says in a line what went missing and
@@ -742,22 +753,25 @@ function stop(conv) {
 // ---- answers: one tap, and a few seconds in which it can be taken back
 
 function answer(sid, choice) {
-  if (S.held) deliver();  // another question answered meanwhile: the first one goes now
-  S.held = {sid: sid, choice: choice, at: Date.now(), timer: setTimeout(deliver, HOLD)};
+  if (answers.held) deliver();  // another question answered meanwhile: the first one goes now
+  var timer = setTimeout(deliver, HOLD);
+  answers.held = {sid: sid, choice: choice, at: Date.now(), cancel: function () { clearTimeout(timer); }};
+  N.notify();
   N.haptic();
   redraw();
 }
 function undo() {
-  if (!S.held) return;
-  clearTimeout(S.held.timer);
-  S.held = null;
+  if (!answers.held) return;
+  answers.held.cancel();
+  answers.held = null;
+  N.notify();
   redraw();
 }
 function deliver() {
-  var h = S.held;
+  var h = answers.held;
   if (!h) return;
-  clearTimeout(h.timer);
-  S.held = null;
+  h.cancel();
+  answers.held = null;
   S.going[h.sid] = h.choice;
   redraw();
   call("/pet-answer", {id: h.sid, answer: h.choice}, 20).then(function (r) {
@@ -822,8 +836,8 @@ var scroll = (function () {  // at the end and staying there, or held where the 
 
 function openThread(conv, title, still) {
   if (S.screen == "chat" && S.conv != null) keep(reply);
-  var from = S.screen == "list" && S.query ? item(conv) : null, near = !!(from && from.near);
-  var sought = near ? from.seek || "" : S.screen == "list" ? S.query : "";  // opened from a search: its words are marked in the conversation
+  var from = (N.desktop || S.screen == "list") && S.query ? item(conv) : null, near = !!(from && from.near);
+  var sought = near ? from.seek || "" : (N.desktop || S.screen == "list") ? S.query : "";  // opened from a search: its words are marked in the conversation
   seeking(false);
   S.conv = conv; S.thread = null; S.shown = {}; S.first = true; S.newAt = null; S.find = sought;
   S.soft = near;  // found by what it means: the passage is shown if it can be, and nothing is said if it cannot
@@ -907,7 +921,7 @@ function message(m, cont, pending, answered) {
       return part.card ? card(part.card) : drawn(part.text);
     }).join("") + "</div>");
     if (m.attachment) parts.push(attachment(m.attachment, m.file));
-    var held = S.held && S.held.sid == m.question, gone = m.question && S.going[m.question];
+    var held = answers.held && answers.held.sid == m.question, gone = m.question && S.going[m.question];
     if (m.question && (held || gone || !answered)) parts.push(pills({id: m.question, options: m.options, until: until}));
   }
   return [(mine ? "him" : "mochi") + (cont ? " cont" : "") + (pending ? " pending" : "") + (m.parts ? " thing" : ""), parts.join("")];
@@ -1034,6 +1048,14 @@ document.addEventListener("click", function (e) {
       if (S.screen != "list") closeThread();
       ask.about = about; ask.changed(); ask.ta.focus();
       break;
+    case "desktop":
+      pig.cheer();
+      sheet("Mochi on the desktop", [
+        {label: "New chat", icon: ICON.plus, act: function () { $("new-chat").click(); }},
+        {label: "Search conversations", icon: ICON.search, act: function () { searching(true); }},
+        {label: "What Mochi returns to", icon: ICON.again, act: function () { showAhead(); }}
+      ]);
+      break;
     case "phone": pig.cheer(); look(); showPhone(); break;
     case "amiss": var lost = amiss(); if (lost.length == 1) N.fix(lost[0].key); else showPhone(); break;
     case "fix": closeSheet(); N.fix(d.key); break;
@@ -1097,7 +1119,8 @@ app.shared = function (text, files) {  // handed over from another app: a new as
 };
 app.open = function (conv, title) {  // from a notification
   closeSheet();
-  if (S.screen == "chat" && S.conv == conv) return loadThread();
+  if (N.desktop && !$("bar-search").hidden) searching(false);
+  if (S.screen == "chat" && S.conv == conv) { seeking(false); return loadThread(); }
   openThread(conv, title || (item(conv) || {}).title || "", true);
 };
 app.resume = function () {  // also the way back from Android's settings: what was put back is no longer amiss
@@ -1128,6 +1151,48 @@ app.theme = function (vars) {
 
 addEventListener("scroll", function () { if (scrollX || scrollY) scrollTo(0, 0); });  // the page itself never moves; its two lists do
 
+// ---- desktop: the same conversations, with a persistent sidebar on wide screens
+function markCurrent() {
+  $("rows").querySelectorAll(".row[data-conv]").forEach(function (row) {
+    var title = row.querySelector(".top");
+    title.setAttribute("role", "button");
+    title.tabIndex = 0;
+    row.setAttribute("aria-current", String(row.dataset.conv == S.conv));
+  });
+}
+function startDesktop() {
+  var who = document.querySelector(".who");
+  who.dataset.act = "desktop";
+  who.setAttribute("aria-label", "Mochi desktop menu");
+  var newChat = $("new-chat");
+  newChat.hidden = false;
+  $("examples").hidden = false;
+  newChat.addEventListener("click", function () {
+    if (!$("bar-search").hidden) searching(false);
+    closeThread();
+    ask.ta.focus();
+  });
+  document.querySelectorAll("#examples button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!$("bar-search").hidden) searching(false);
+      ask.put({text: button.textContent});
+      keep(ask);
+      ask.ta.focus();
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.isComposing) return;
+    if (e.key == "Escape") {
+      if (!S.sheet && !$("bar-search").hidden && $("bar-seek").hidden) searching(false);
+      else app.back();
+    } else if (e.target.matches(".row[data-conv] .top, [data-act=pick]") && (e.key == "Enter" || e.key == " ")) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+  app.open(11);
+}
+
 // ---- start
 
 ask = new Composer($("ask"), "Ask Mochi…", "ask", send);
@@ -1141,10 +1206,12 @@ try { S.awaiting = JSON.parse(N.load("awaiting") || "{}"); } catch (e) { }
 try { app.theme(JSON.parse(N.theme() || "{}")); } catch (e) { }
 look();
 setScreen("list", true);
+if (N.desktop) startDesktop();
 loadList();
 setInterval(function () {
   if (!S.active || !N.linked()) return;
-  if (S.screen == "list") loadList(); else { loadThread(); if (++app.beat % 5 == 0) loadList(); }
+  if (S.screen == "list" || N.desktop || ++app.beat % 5 == 0) loadList();
+  if (S.screen == "chat") loadThread();
 }, 3000);
 app.beat = 0;
 setInterval(function () { if (S.active && S.screen == "list") drawList(); }, 30000);  // "3 min" grows old

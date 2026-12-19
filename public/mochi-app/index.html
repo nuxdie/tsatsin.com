@@ -14,6 +14,7 @@
 <section id="list" class="screen">
   <header class="bar" id="bar-list">
     <button class="who" data-act="phone" aria-label="Mochi on this phone"><img class="pig" src="pig.png" alt=""><canvas id="mochi" class="pig" aria-hidden="true" hidden></canvas><h1>Mochi</h1></button>
+    <button id="new-chat" hidden>＋ New chat</button>
     <button class="icon" id="b-find" aria-label="Search"></button>
   </header>
   <header class="bar entry" id="bar-search" hidden>
@@ -23,6 +24,12 @@
   </header>
   <div class="scroll" id="rows"></div>
   <div class="banner" id="banner-list" hidden></div>
+  <div id="examples" hidden>
+    <h2>Ask Mochi</h2>
+    <p>Try a question from the recording.</p>
+    <button>whats in my emails inbox?</button>
+    <button>why is tuya broken again? fix</button>
+  </div>
   <footer class="composer" id="ask"></footer>
 </section>
 
@@ -52,9 +59,9 @@
 <div id="sheet" hidden role="dialog"></div>
 <div id="toast" hidden role="status"></div>
 
-<script src="demo.js"></script>
+<script src="demo.js?v=2"></script>
 <script src="markdown-it.min.js"></script>
 <script src="pig.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
